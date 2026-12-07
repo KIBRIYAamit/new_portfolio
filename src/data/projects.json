@@ -1,0 +1,406 @@
+[
+  {
+    "slug": "gigly-freelance-marketplace",
+    "title": "Gigly: One Platform. Endless Talent. Freelance Marketplace",
+    "shortTitle": "Gigly",
+    "tagline": "Full-stack freelance marketplace connecting clients with skilled talent.",
+    "category": "Full-Stack Web App",
+    "tags": ["Next.js", "JavaScript", "MongoDB", "Node.js", "Tailwind CSS"],
+    "desc": "A full-stack freelance marketplace connecting clients with skilled professionals. Features task browsing, freelancer profiles, secure proposals, verified payments, and a seamless hiring experience — fast, secure, and hassle-free.",
+    "overview": "Gigly is built as an end-to-end freelance marketplace designed to streamline how clients post tasks and hire specialists. From browsing categorized gigs and reviewing freelancer portfolios to submitting proposals and handling verified transactions, the platform focuses on clarity, speed, and reliable full-stack data flow.",
+    "highlights": [
+      {
+        "icon": "work",
+        "title": "Task & Talent Discovery",
+        "description": "Browse open tasks and explore detailed freelancer profiles with clear service scopes."
+      },
+      {
+        "icon": "handshake",
+        "title": "Proposal & Hiring Workflow",
+        "description": "Structured proposal submission and client selection flow for smooth project kickoffs."
+      },
+      {
+        "icon": "verified_user",
+        "title": "Verified Payments & Persistence",
+        "description": "Backed by Node.js and MongoDB for reliable state, user records, and transaction tracking."
+      },
+      {
+        "icon": "devices",
+        "title": "Responsive Marketplace UI",
+        "description": "Clean Tailwind CSS layouts tailored for fast navigation across desktop and mobile."
+      }
+    ],
+    "techDetails": [
+      { "name": "Next.js", "role": "App routing, server/client rendering, and marketplace pages" },
+      { "name": "Node.js & MongoDB", "role": "Backend APIs and persistent storage for users, tasks, and proposals" },
+      { "name": "Tailwind CSS", "role": "Responsive utility-first styling and dashboard layouts" }
+    ],
+    "image": "/gigly.png",
+    "github": "https://github.com/KIBRIYAamit/gigly",
+    "live": "https://gigly-gamma.vercel.app/"
+  },
+  {
+    "slug": "digitools-design-system",
+    "title": "DigiTools: Premium Design System & UI/UX Showcase",
+    "shortTitle": "DigiTools",
+    "tagline": "Reusable component library and interactive UI/UX showcase.",
+    "category": "Frontend & UI/UX",
+    "tags": ["React.js", "Tailwind CSS", "Hero Ui"],
+    "desc": "A premium design system showcase displaying reusable components, interactive dashboards, mobile responsive layouts, and modern UI tokens for high-performance web applications.",
+    "overview": "DigiTools serves as a cohesive design system and component showcase built with React, Tailwind CSS, and Hero UI. It demonstrates consistent spacing, visual hierarchy, interactive dashboard patterns, and responsive behavior across screen sizes.",
+    "highlights": [
+      {
+        "icon": "widgets",
+        "title": "Reusable Component System",
+        "description": "Modular cards, controls, and dashboard blocks built for rapid product assembly."
+      },
+      {
+        "icon": "palette",
+        "title": "Consistent Design Tokens",
+        "description": "Unified color contrast, typography scale, and elevation across every view."
+      },
+      {
+        "icon": "dashboard",
+        "title": "Interactive Dashboards",
+        "description": "Live UI states and responsive data panels crafted with Hero UI primitives."
+      },
+      {
+        "icon": "smartphone",
+        "title": "Mobile-First Responsiveness",
+        "description": "Adaptive grid and navigation behavior tested across mobile and desktop breakpoints."
+      }
+    ],
+    "techDetails": [
+      { "name": "React.js", "role": "Composable UI architecture and interactive state management" },
+      { "name": "Hero UI", "role": "Accessible, polished interactive component primitives" },
+      { "name": "Tailwind CSS", "role": "Design tokens, responsive grids, and utility styling" }
+    ],
+    "image": "/digitools.jpg",
+    "github": "https://github.com/kibriya41/Assignment-6",
+    "live": "https://digi-tools-41.netlify.app/"
+  },
+  {
+    "slug": "tutorflux-edtech-platform",
+    "title": "TutorFlux: Smart Tutor Booking & EdTech Platform",
+    "shortTitle": "TutorFlux",
+    "tagline": "Smart conflict-free tutor booking and session management platform.",
+    "category": "Full-Stack EdTech",
+    "tags": ["Next.js", "Tailwind CSS", "MongoDB", "Node.js", "Express"],
+    "desc": "A full-stack EdTech platform connecting students with verified expert tutors. Features smart conflict-free booking, tutor profiles, session management dashboard, digital tokens, and personalized learning experiences.",
+    "overview": "TutorFlux bridges students and verified tutors with an intuitive scheduling and learning management system. Built on Next.js, Express, Node.js, and MongoDB, it enforces conflict-free booking slots, manages digital learning tokens, and provides dedicated dashboards for tracking upcoming sessions.",
+    "highlights": [
+      {
+        "icon": "event_available",
+        "title": "Conflict-Free Scheduling",
+        "description": "Smart availability validation prevents overlapping tutor bookings in real time."
+      },
+      {
+        "icon": "school",
+        "title": "Verified Tutor Profiles",
+        "description": "Detailed tutor bios, subject specialties, and transparent session availability."
+      },
+      {
+        "icon": "confirmation_number",
+        "title": "Digital Token System",
+        "description": "Streamlined session booking and credit handling integrated into user dashboards."
+      },
+      {
+        "icon": "space_dashboard",
+        "title": "Session Management Dashboard",
+        "description": "Centralized view for students and tutors to monitor active and past sessions."
+      }
+    ],
+    "techDetails": [
+      { "name": "Next.js", "role": "Frontend views, routing, and dynamic booking flows" },
+      { "name": "Express & Node.js", "role": "REST API layer and booking conflict validation logic" },
+      { "name": "MongoDB", "role": "Storage for tutor profiles, schedules, tokens, and bookings" },
+      { "name": "Tailwind CSS", "role": "Clean EdTech interface and responsive dashboards" }
+    ],
+    "image": "/tutorflux-1.png",
+    "github": "https://github.com/kibriya41/TutorFlux",
+    "live": "https://tutor-flux-one.vercel.app/"
+  },
+  {
+    "slug": "tile-aesthetic-marketplace",
+    "title": "Tile Aesthetic: Premium Marketplace & Interior Design Platform",
+    "shortTitle": "Tile Aesthetic",
+    "tagline": "Curated e-commerce gallery and marketplace for interior tile design.",
+    "category": "Full-Stack E-Commerce",
+    "tags": ["Next.js", "Node.js", "Express", "Better Auth"],
+    "desc": "An e-commerce marketplace and inspiration gallery for premium tiles and interior design. Features visual search, curated collections, and detailed product showcase cards.",
+    "overview": "Tile Aesthetic combines an interior design lookbook with an e-commerce product catalog. Users can browse curated tile collections, inspect detailed material specifications, authenticate securely via Better Auth, and explore styles tailored to modern architectural spaces.",
+    "highlights": [
+      {
+        "icon": "collections",
+        "title": "Curated Design Collections",
+        "description": "Organized inspiration galleries showcasing tiles across varied interior styles."
+      },
+      {
+        "icon": "image_search",
+        "title": "Visual Discovery",
+        "description": "Intuitive filtering and visual browsing to match textures, finishes, and spaces."
+      },
+      {
+        "icon": "lock",
+        "title": "Better Auth Integration",
+        "description": "Secure user authentication and session handling across the marketplace."
+      },
+      {
+        "icon": "storefront",
+        "title": "Detailed Product Showcases",
+        "description": "Rich product cards presenting dimensions, finishes, and collection context."
+      }
+    ],
+    "techDetails": [
+      { "name": "Next.js", "role": "Catalog pages, gallery rendering, and storefront navigation" },
+      { "name": "Node.js & Express", "role": "Backend service endpoints for products and collections" },
+      { "name": "Better Auth", "role": "Authentication and protected user account workflows" }
+    ],
+    "image": "/tileaesthetic.jpg",
+    "github": "https://github.com/kibriya41/assignment-8-tiles",
+    "live": "https://tiles-tu4d.onrender.com"
+  },
+  {
+    "slug": "keenkeeper-friendship-analytics",
+    "title": "KeenKeeper: Friendship Analytics & Relationship Management",
+    "shortTitle": "KeenKeeper",
+    "tagline": "Personal relationship tracker with touchpoint analytics and reminders.",
+    "category": "Web Application",
+    "tags": ["React.js", "Tailwind CSS", "Daisy Ui"],
+    "desc": "A personal relationship management platform featuring friendship analytics, touchpoint tracking timeline charts, interaction patterns, and intelligent contact reminders.",
+    "overview": "KeenKeeper helps users stay intentional about their personal connections. By logging check-ins and visualizing interaction frequency over time, it turns relationship upkeep into clear timeline charts and gentle contact reminders.",
+    "highlights": [
+      {
+        "icon": "monitoring",
+        "title": "Friendship Analytics",
+        "description": "Visual breakdown of interaction patterns and connection consistency over time."
+      },
+      {
+        "icon": "timeline",
+        "title": "Touchpoint Timelines",
+        "description": "Chronological tracking of catch-ups, milestones, and shared moments."
+      },
+      {
+        "icon": "notifications_active",
+        "title": "Contact Reminders",
+        "description": "Smart nudges highlighting friends you haven't connected with recently."
+      },
+      {
+        "icon": "style",
+        "title": "Polished DaisyUI Interface",
+        "description": "Friendly, accessible cards and charts styled with Tailwind CSS and DaisyUI."
+      }
+    ],
+    "techDetails": [
+      { "name": "React.js", "role": "Interactive analytics state, timelines, and contact management" },
+      { "name": "Tailwind CSS & DaisyUI", "role": "Component styling, theming, and responsive cards" }
+    ],
+    "image": "/keenkeeper.jpg",
+    "github": "https://github.com/kibriya41/keen-keeper",
+    "live": "https://keen-keeper.onrender.com"
+  },
+  {
+    "slug": "knowledge-vault-second-brain",
+    "title": "Knowledge Vault: Structured Thinking & Second Brain Platform",
+    "shortTitle": "Knowledge Vault",
+    "tagline": "Personal knowledge base for structured notes, links, and reflection.",
+    "category": "Productivity UI",
+    "tags": ["HTML5", "Tailwind CSS", "Daisy Ui"],
+    "desc": "A personal knowledge management system for storing notes, links, and learning summaries. Features structured thinking tools, semantic search, automatic concept connections, and reflection prompts.",
+    "overview": "Knowledge Vault is a second-brain interface designed to organize scattered bookmarks, study notes, and ideas into a structured thinking workspace. It emphasizes clean readability, concept grouping, and calm visual hierarchy.",
+    "highlights": [
+      {
+        "icon": "psychology",
+        "title": "Structured Thinking Layout",
+        "description": "Dedicated sections for notes, curated links, and distilled learning summaries."
+      },
+      {
+        "icon": "hub",
+        "title": "Concept Connections",
+        "description": "Visual grouping of related topics to make revisiting ideas effortless."
+      },
+      {
+        "icon": "edit_note",
+        "title": "Reflection Prompts",
+        "description": "Built-in prompts encouraging active recall and deeper synthesis."
+      }
+    ],
+    "techDetails": [
+      { "name": "HTML5", "role": "Semantic document structure and accessible content sections" },
+      { "name": "Tailwind CSS & DaisyUI", "role": "Clean card hierarchy and responsive layout utilities" }
+    ],
+    "image": "/knowledge-vault.png",
+    "github": "https://github.com/kibriya41/Assignment-1",
+    "live": "https://polite-beijinho-83ec17.netlify.app/"
+  },
+  {
+    "slug": "english-easy-language-platform",
+    "title": "English Easy: Interactive Vocabulary & Language Learning Platform",
+    "shortTitle": "English Easy",
+    "tagline": "Lesson-based vocabulary builder with audio pronunciation and search.",
+    "category": "Interactive EdTech",
+    "tags": ["HTML5", "JS", "Tailwind CSS"],
+    "desc": "An interactive English learning platform with lesson-based vocabulary modules, pronunciation guides with audio playback, search & explore functionality, and progress tracking to build language skills.",
+    "overview": "English Easy makes vocabulary practice approachable through bite-sized lessons, instant word search, and built-in audio pronunciation playback. Built with vanilla JavaScript and Tailwind CSS, it prioritizes fast feedback and clear study flows.",
+    "highlights": [
+      {
+        "icon": "menu_book",
+        "title": "Lesson-Based Modules",
+        "description": "Organized vocabulary sets grouped by topic and difficulty level."
+      },
+      {
+        "icon": "volume_up",
+        "title": "Audio Pronunciation",
+        "description": "One-click spoken pronunciation guides to reinforce listening and speaking."
+      },
+      {
+        "icon": "search",
+        "title": "Search & Explore",
+        "description": "Instant filtering to look up words, meanings, and usage examples."
+      }
+    ],
+    "techDetails": [
+      { "name": "JavaScript", "role": "Dynamic lesson fetching, search filtering, and audio playback" },
+      { "name": "HTML5 & Tailwind CSS", "role": "Responsive lesson cards and study-focused UI" }
+    ],
+    "image": "/english-easy.png",
+    "github": "https://github.com/kibriya41/english-janala-code-2",
+    "live": "https://cosmic-taiyaki-502d17.netlify.app/"
+  },
+  {
+    "slug": "payoo-mobile-financial-services",
+    "title": "Payoo: Mobile Financial Services & Digital Wallet",
+    "shortTitle": "Payoo",
+    "tagline": "Mobile-first digital wallet for transfers, cashout, and bill payments.",
+    "category": "Fintech Web App",
+    "tags": ["HTML5", "JS"],
+    "desc": "A sleek mobile-first fintech application offering secure digital payments, cashout, money transfers, bill payments, bonus rewards, and real-time transaction history with a seamless user experience.",
+    "overview": "Payoo models a modern mobile financial service (MFS) wallet experience right in the browser. Users can simulate account login, add money, cash out, transfer funds, pay utility bills, claim bonus coupons, and inspect live-updated transaction logs.",
+    "highlights": [
+      {
+        "icon": "account_balance_wallet",
+        "title": "Core Wallet Operations",
+        "description": "Add money, cashout, send money, and pay bills with instant balance updates."
+      },
+      {
+        "icon": "receipt_long",
+        "title": "Real-Time Transaction History",
+        "description": "Every financial action records a timestamped entry in the activity log."
+      },
+      {
+        "icon": "redeem",
+        "title": "Bonus & Rewards",
+        "description": "Coupon redemption flow integrated directly into the wallet dashboard."
+      }
+    ],
+    "techDetails": [
+      { "name": "JavaScript", "role": "Balance validation, transaction state, and DOM updates" },
+      { "name": "HTML5", "role": "Mobile-first wallet screens and form controls" }
+    ],
+    "image": "/payoo.png",
+    "github": "https://github.com/kibriya41/payoo-project",
+    "live": "https://vocal-syrniki-51a74f.netlify.app/"
+  },
+  {
+    "slug": "github-issue-tracker",
+    "title": "GitHub Issue Tracker: Project Issue Management System",
+    "shortTitle": "Issue Tracker",
+    "tagline": "Developer-centric issue board with priority, status filtering, and auth.",
+    "category": "Developer Tool",
+    "tags": ["JavaScript", "Tailwind CSS", "Daisy Ui"],
+    "desc": "A full-featured issue tracking system inspired by GitHub Issues. Supports creating, filtering, and managing issues by priority and status with authentication, team collaboration, and real-time updates.",
+    "overview": "Inspired by GitHub Issues, this project management tool lets teams track bugs and tasks in a focused interface. It supports sign-in flow, status and priority filtering, detailed issue modals, and dynamic issue counts.",
+    "highlights": [
+      {
+        "icon": "bug_report",
+        "title": "Status & Priority Filtering",
+        "description": "Filter open and closed issues quickly by priority level and category tags."
+      },
+      {
+        "icon": "badge",
+        "title": "Authentication Flow",
+        "description": "Gated workspace access separating sign-in from the active issue board."
+      },
+      {
+        "icon": "forum",
+        "title": "Detailed Issue Inspection",
+        "description": "Clean issue cards and modal details for reviewing descriptions and metadata."
+      }
+    ],
+    "techDetails": [
+      { "name": "JavaScript", "role": "Issue CRUD/filtering logic, search, and authentication state" },
+      { "name": "Tailwind CSS & DaisyUI", "role": "Status badges, modals, and responsive issue grid" }
+    ],
+    "image": "/issue-tracker.png",
+    "github": "https://github.com/kibriya41/Assignment__5",
+    "live": "https://teal-bienenstitch-04af8d.netlify.app/"
+  },
+  {
+    "slug": "job-application-tracker",
+    "title": "Job Application Tracker: Career Management Dashboard",
+    "shortTitle": "Job Tracker",
+    "tagline": "Organized career dashboard to monitor interviews, offers, and rejections.",
+    "category": "Productivity Dashboard",
+    "tags": ["JavaScript", "Tailwind CSS", "Daisy Ui"],
+    "desc": "A career management dashboard to track job applications, filter by status (interview, rejected, applied), monitor statistics, and stay organized throughout the job search process.",
+    "overview": "Job Application Tracker gives job seekers a single dashboard to monitor every application stage. Real-time summary counters update as applications move between Applied, Interview, and Rejected states.",
+    "highlights": [
+      {
+        "icon": "analytics",
+        "title": "Live Pipeline Statistics",
+        "description": "Automatic counters for total applications, interviews scheduled, and rejections."
+      },
+      {
+        "icon": "filter_list",
+        "title": "Status-Based Tabs",
+        "description": "Switch smoothly between all roles, active interviews, and archived outcomes."
+      },
+      {
+        "icon": "work_history",
+        "title": "Role Cards & Quick Actions",
+        "description": "Update application status or remove entries with immediate UI feedback."
+      }
+    ],
+    "techDetails": [
+      { "name": "JavaScript", "role": "Pipeline state transitions, tab filtering, and stat counters" },
+      { "name": "Tailwind CSS & DaisyUI", "role": "Dashboard cards, status pills, and responsive grid" }
+    ],
+    "image": "/job-tracker.png",
+    "github": "https://github.com/kibriya41/-Assignment4-2",
+    "live": "https://thunderous-duckanoo-90c199.netlify.app/"
+  },
+  {
+    "slug": "birthday-celebration-platform",
+    "title": "Birthday Celebration: Interactive Greeting & Celebration Platform",
+    "shortTitle": "Birthday Wish",
+    "tagline": "Interactive greeting experience with confetti physics and candle lighting.",
+    "category": "Interactive Experience",
+    "tags": ["Tailwind CSS", "CSS Animations"],
+    "desc": "An interactive, personalized birthday greeting card platform featuring dynamic candle lighting, colorful confetti physics, custom greetings, and immersive celebratory sound effects.",
+    "overview": "Birthday Celebration turns a simple greeting into a memorable interactive moment. Built with expressive CSS animations and Tailwind CSS, it invites recipients to light candles, trigger confetti bursts, and enjoy synchronized celebratory audio.",
+    "highlights": [
+      {
+        "icon": "celebration",
+        "title": "Confetti & Motion Effects",
+        "description": "Layered celebratory animations and particle bursts for an engaging reveal."
+      },
+      {
+        "icon": "cake",
+        "title": "Interactive Candle Lighting",
+        "description": "Playful interactive stages guiding the user through the birthday wish."
+      },
+      {
+        "icon": "music_note",
+        "title": "Celebratory Sound Effects",
+        "description": "Audio cues paired with visual transitions for an immersive greeting card."
+      }
+    ],
+    "techDetails": [
+      { "name": "CSS Animations", "role": "Custom keyframes for candle glow, transitions, and celebration motion" },
+      { "name": "Tailwind CSS", "role": "Responsive card layout, typography, and festive color accents" }
+    ],
+    "image": "/birthday.png",
+    "github": "https://github.com/kibriya41/birthday-wish",
+    "live": "https://birthday-wish-by-amit.netlify.app/"
+  }
+]
