@@ -218,8 +218,19 @@ export function ProjectDetailView({
                 className="inline-flex items-center gap-2 border border-violet-500/35 bg-violet-500/10 hover:bg-violet-500/20 text-on-surface hover:text-violet-600 dark:hover:text-violet-300 px-6 py-3 rounded-full font-label-md font-semibold transition-all"
               >
                 <span className="material-symbols-outlined text-[18px]">code</span>
-                View Source
+                {project.githubBackend ? "Frontend Repo" : "View Source"}
               </a>
+              {project.githubBackend ? (
+                <a
+                  href={project.githubBackend}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 text-on-surface hover:text-emerald-600 dark:hover:text-emerald-300 px-6 py-3 rounded-full font-label-md font-semibold transition-all"
+                >
+                  <span className="material-symbols-outlined text-[18px]">dns</span>
+                  Backend Repo
+                </a>
+              ) : null}
             </div>
           </div>
         </motion.section>
@@ -416,8 +427,19 @@ export function ProjectDetailView({
                   className="w-full flex items-center justify-center gap-2 bg-surface-container hover:bg-surface-container-highest border border-outline-variant text-on-surface py-3 px-4 rounded-xl font-label-md font-semibold transition-colors"
                 >
                   <span className="material-symbols-outlined text-[18px]">code</span>
-                  Inspect GitHub Repo
+                  {project.githubBackend ? "Inspect Frontend Repo" : "Inspect GitHub Repo"}
                 </a>
+                {project.githubBackend ? (
+                  <a
+                    href={project.githubBackend}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 bg-surface-container hover:bg-surface-container-highest border border-outline-variant text-on-surface py-3 px-4 rounded-xl font-label-md font-semibold transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">dns</span>
+                    Inspect Backend Repo
+                  </a>
+                ) : null}
               </div>
             </div>
 
@@ -513,7 +535,7 @@ export function ProjectDetailView({
       </main>
 
       <Footer />
-      <PersonalAgent />
+      <PersonalAgent projects={[project]} />
     </SmoothScroll>
   );
 }

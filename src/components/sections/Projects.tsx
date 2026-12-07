@@ -110,6 +110,17 @@ function ProjectCard({ project }: { project: ProjectItem }) {
                 <span className="material-symbols-outlined text-[18px]">code</span>
                 GitHub
               </a>
+              {project.githubBackend ? (
+                <a
+                  className="flex-1 flex items-center justify-center gap-2 bg-surface-container hover:bg-surface-container-highest border border-outline-variant text-on-surface font-label-md text-label-md py-2.5 px-4 rounded-lg transition-colors"
+                  href={project.githubBackend}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="material-symbols-outlined text-[18px]">dns</span>
+                  Backend
+                </a>
+              ) : null}
               <a
                 className="flex-1 flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 text-primary font-label-md text-label-md py-2.5 px-4 rounded-lg transition-all"
                 href={project.live}

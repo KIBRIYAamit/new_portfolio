@@ -74,6 +74,7 @@ export async function POST(request: Request) {
         overview: getStr("overview"),
         image: getStr("image"),
         github: getStr("github"),
+        githubBackend: getStr("githubBackend"),
         live: getStr("live"),
       };
       const fileEntry = formData.get("imageFile");
@@ -94,6 +95,7 @@ export async function POST(request: Request) {
     const overviewInput = typeof body.overview === "string" ? body.overview.trim() : "";
     const imageInput = typeof body.image === "string" ? body.image.trim() : "";
     const github = typeof body.github === "string" ? body.github.trim() : "";
+    const githubBackend = typeof body.githubBackend === "string" ? body.githubBackend.trim() : "";
     const live = typeof body.live === "string" ? body.live.trim() : "";
 
     const tags = Array.isArray(body.tags)
@@ -141,6 +143,13 @@ export async function POST(request: Request) {
     if (!isSafeHttpUrl(github) || !isSafeHttpUrl(live)) {
       return NextResponse.json(
         { error: "GitHub and Live Demo must be valid http(s) URLs." },
+        { status: 400 }
+      );
+    }
+
+    if (githubBackend && !isSafeHttpUrl(githubBackend)) {
+      return NextResponse.json(
+        { error: "GitHub Backend URL must be a valid http(s) URL." },
         { status: 400 }
       );
     }
@@ -235,6 +244,7 @@ export async function POST(request: Request) {
       image: finalImage,
       ...(mediaKey ? { mediaKey, imageMeta } : {}),
       github,
+      ...(githubBackend ? { githubBackend } : {}),
       live,
       createdAt: now,
       updatedAt: now,

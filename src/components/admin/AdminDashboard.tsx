@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { TechLogo } from "@/components/ui/TechLogo";
 import type {
   ContactMessageEntry,
   CustomTechnology,
@@ -61,6 +62,7 @@ export function AdminDashboard({
     overview: "",
     image: "/logo.jpg",
     github: "",
+    githubBackend: "",
     live: "",
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -129,6 +131,7 @@ export function AdminDashboard({
         overview: "",
         image: "/logo.jpg",
         github: "",
+        githubBackend: "",
         live: "",
       });
       setImageFile(null);
@@ -219,9 +222,6 @@ export function AdminDashboard({
       setDeletingMessageId(null);
     }
   };
-
-  const selectedIconSymbol =
-    ICON_OPTIONS.find((item) => item.key === techForm.iconKey)?.symbol || "code";
 
   return (
     <div className="min-h-screen bg-background text-on-background p-6 md:p-10">
@@ -474,6 +474,19 @@ export function AdminDashboard({
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+                  GitHub Backend URL (optional)
+                </label>
+                <input
+                  type="url"
+                  value={projectForm.githubBackend}
+                  onChange={(e) => setProjectForm((p) => ({ ...p, githubBackend: e.target.value }))}
+                  placeholder="https://github.com/...-server"
+                  className="w-full bg-surface-container-lowest/60 border border-primary/15 rounded-lg px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none"
+                />
+              </div>
+
               {projectStatus ? (
                 <p
                   className={`text-sm font-medium ${
@@ -624,12 +637,12 @@ export function AdminDashboard({
               {/* Live Badge Preview */}
               <div className="p-4 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full border border-primary/25 bg-surface-container-high/50 flex items-center justify-center">
-                  <span
-                    className="material-symbols-outlined text-[28px]"
-                    style={{ color: techForm.color }}
-                  >
-                    {selectedIconSymbol}
-                  </span>
+                  <TechLogo
+                    name={techForm.name || "Code"}
+                    color={techForm.color}
+                    iconKey={techForm.iconKey}
+                    className="size-7"
+                  />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-on-surface">
@@ -669,39 +682,35 @@ export function AdminDashboard({
                 </p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {technologies.map((tech) => {
-                    const symbol =
-                      ICON_OPTIONS.find((item) => item.key === tech.iconKey)?.symbol || "code";
-                    return (
-                      <div
-                        key={tech.id}
-                        className="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 flex items-center justify-between gap-3"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className="material-symbols-outlined text-[22px] shrink-0"
-                            style={{ color: tech.color }}
-                          >
-                            {symbol}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-on-surface truncate">
-                              {tech.name}
-                            </p>
-                            <p className="text-[11px] text-on-surface-variant">{tech.category}</p>
-                          </div>
+                  {technologies.map((tech) => (
+                    <div
+                      key={tech.id}
+                      className="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 flex items-center justify-between gap-3"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <TechLogo
+                          name={tech.name}
+                          color={tech.color}
+                          iconKey={tech.iconKey}
+                          className="size-6 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-on-surface truncate">
+                            {tech.name}
+                          </p>
+                          <p className="text-[11px] text-on-surface-variant">{tech.category}</p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteTech(tech.id)}
-                          className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
-                          aria-label={`Delete ${tech.name}`}
-                        >
-                          <span className="material-symbols-outlined text-[18px]">delete</span>
-                        </button>
                       </div>
-                    );
-                  })}
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTech(tech.id)}
+                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
+                        aria-label={`Delete ${tech.name}`}
+                      >
+                        <span className="material-symbols-outlined text-[18px]">delete</span>
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

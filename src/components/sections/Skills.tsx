@@ -12,6 +12,7 @@ import {
 } from 'react-icons/ri';
 import { SiExpress, SiMongodb, SiTypescript } from 'react-icons/si';
 import { motion, AnimatePresence } from "framer-motion";
+import { TechLogo } from "@/components/ui/TechLogo";
 import type { CustomTechnology } from "@/lib/portfolioData";
 
 type Category = "All Tech" | "Frontend" | "Backend/DB" | "Tools" | "AI & Prompts";
@@ -238,6 +239,9 @@ export function Skills({
           >
             {filtered.map((skill) => {
               const Icon = skill.icon;
+              const customMatch = customTechnologies.find(
+                (t) => t.name.toLowerCase() === skill.name.toLowerCase()
+              );
               return (
                 <motion.div
                   key={skill.name}
@@ -250,10 +254,19 @@ export function Skills({
                     className="tech-icon-container relative flex items-center justify-center rounded-full border border-primary/20 bg-surface-container-high/40 p-4 transition-all"
                     style={{ boxShadow: `0 0 15px rgba(155, 202, 255, 0.05)` }}
                   >
-                    <Icon
-                      className="size-9 transition-transform group-hover:rotate-6 group-hover:scale-110"
-                      style={{ color: skill.color }}
-                    />
+                    {customMatch ? (
+                      <TechLogo
+                        name={customMatch.name}
+                        color={customMatch.color}
+                        iconKey={customMatch.iconKey}
+                        className="size-9 transition-transform group-hover:rotate-6 group-hover:scale-110"
+                      />
+                    ) : (
+                      <Icon
+                        className="size-9 transition-transform group-hover:rotate-6 group-hover:scale-110"
+                        style={{ color: skill.color }}
+                      />
+                    )}
                   </div>
                   <span className="font-label-sm text-on-surface-variant group-hover:text-primary transition-colors text-center w-24 leading-tight">
                     {skill.name}

@@ -152,7 +152,7 @@ export function HomeClient({
           <Footer />
 
           {/* Personal Portfolio AI Assistant */}
-          <PersonalAgent />
+          <PersonalAgent projects={initialProjects} />
         </SmoothScroll>
       )}
     </>

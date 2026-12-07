@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import type { ProjectItem } from "@/data/projects";
 
 interface AgentLink {
   label: string;
@@ -14,13 +16,20 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   links?: AgentLink[];
+  showContactForm?: boolean;
 }
 
 const QUICK_PROMPTS = [
   "Tell me about his projects",
+  "Recommend a Next.js + MongoDB project",
   "What is his tech stack?",
-  "Show his certificate",
-  "How to contact him?",
+  "Hire / Send a message",
+];
+
+const TOOL_STEPS = [
+  "connecting to portfolio.mongodb...",
+  "querying projects & tech stack...",
+  "synthesizing response...",
 ];
 
 const INITIAL_MESSAGE: Message = {
@@ -51,15 +60,19 @@ function renderInlineSegments(text: string) {
       );
     }
     if (/^https?:\/\/[^\s)]+$/.test(part)) {
+      const label = part.includes("github.com")
+        ? "GitHub Repo"
+        : part.replace(/^https?:\/\//, "").replace(/\/$/, "");
       return (
         <a
           key={i}
           href={part}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-emerald-400 underline underline-offset-2 hover:text-emerald-300 break-all"
+          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-300/50 transition-colors no-underline text-[12px] font-medium align-middle"
         >
-          {part}
+          <span>{label}</span>
+          <span className="material-symbols-outlined text-[13px]">open_in_new</span>
         </a>
       );
     }
@@ -117,14 +130,65 @@ function renderFormattedText(text: string) {
   );
 }
 
-export function PersonalAgent() {
+export function PersonalAgent({ projects = [] }: { projects?: ProjectItem[] }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [toolStepIndex, setToolStepIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [contactForm, setContactForm] = useState({ name: "", email: "", message: "" });
+  const [contactSending, setContactSending] = useState(false);
+  const [contactSent, setContactSent] = useState(false);
+  const [contactError, setContactError] = useState("");
   const listRef = useRef<HTMLDivElement | null>(null);
   const idCounterRef = useRef(0);
+
+  const getMatchedProjects = (text: string): ProjectItem[] => {
+    if (!text || projects.length === 0) return [];
+    const lower = text.toLowerCase();
+    return projects
+      .filter(
+        (p) =>
+          lower.includes(p.shortTitle.toLowerCase()) ||
+          lower.includes(p.slug.toLowerCase()) ||
+          (p.github && lower.includes(p.github.toLowerCase()))
+      )
+      .slice(0, 3);
+  };
+
+  const handleInlineContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
+      return;
+    }
+    setContactSending(true);
+    setContactError("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: contactForm.name.trim(),
+          email: contactForm.email.trim(),
+          subject: "Sent via Kibriya Amit AI Chat",
+          message: contactForm.message.trim(),
+        }),
+      });
+      const data = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok || !data.success) {
+        setContactError(data.error || "Failed to send message.");
+        return;
+      }
+      setContactSent(true);
+      setContactForm({ name: "", email: "", message: "" });
+    } catch {
+      setContactError("Network error. Please try again.");
+    } finally {
+      setContactSending(false);
+    }
+  };
 
   const handleCopy = async (id: string, text: string) => {
     try {
@@ -144,6 +208,14 @@ export function PersonalAgent() {
     });
   }, [messages, open, loading]);
 
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setInterval(() => {
+      setToolStepIndex((prev) => (prev + 1) % TOOL_STEPS.length);
+    }, 900);
+    return () => clearInterval(timer);
+  }, [loading]);
+
   const sendMessage = async (textToSend: string) => {
     const trimmed = textToSend.trim();
     if (!trimmed || loading) return;
@@ -158,6 +230,26 @@ export function PersonalAgent() {
     const nextMessages = [...messages, userMsg];
     setMessages(nextMessages);
     setInput("");
+
+    // Trigger inline Hire-Me / Contact form directly in chat
+    if (/\b(hire|send.*message|message him|contact form)\b/i.test(trimmed)) {
+      setContactSent(false);
+      setContactError("");
+      idCounterRef.current += 1;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `bot-${idCounterRef.current}`,
+          role: "assistant",
+          content:
+            "Sure! Fill out this quick form and your message will be delivered straight to **Kibriya Amit**'s inbox:",
+          showContactForm: true,
+        },
+      ]);
+      return;
+    }
+
+    setToolStepIndex(0);
     setLoading(true);
 
     try {
@@ -347,6 +439,128 @@ export function PersonalAgent() {
                         {isLatestStreaming ? (
                           <span className="inline-block w-2 h-4 ml-1 align-middle bg-emerald-400 animate-pulse" />
                         ) : null}
+
+                        {/* Inline Hire-Me / Contact Form */}
+                        {msg.showContactForm ? (
+                          <div className="mt-3 pt-3 border-t border-emerald-500/20 font-sans">
+                            {contactSent ? (
+                              <div className="rounded-lg bg-emerald-500/15 border border-emerald-400/30 p-3 text-xs text-emerald-300 flex items-center gap-2">
+                                <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                                <span>Message delivered to Kibriya Amit&apos;s inbox!</span>
+                              </div>
+                            ) : (
+                              <form onSubmit={handleInlineContactSubmit} className="space-y-2">
+                                <input
+                                  type="text"
+                                  required
+                                  placeholder="Your Name"
+                                  value={contactForm.name}
+                                  onChange={(e) =>
+                                    setContactForm((p) => ({ ...p, name: e.target.value }))
+                                  }
+                                  className="w-full rounded-lg bg-[#061126] border border-emerald-500/25 px-3 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                                />
+                                <input
+                                  type="email"
+                                  required
+                                  placeholder="Your Email"
+                                  value={contactForm.email}
+                                  onChange={(e) =>
+                                    setContactForm((p) => ({ ...p, email: e.target.value }))
+                                  }
+                                  className="w-full rounded-lg bg-[#061126] border border-emerald-500/25 px-3 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none"
+                                />
+                                <textarea
+                                  rows={2}
+                                  required
+                                  placeholder="Your message or project idea..."
+                                  value={contactForm.message}
+                                  onChange={(e) =>
+                                    setContactForm((p) => ({ ...p, message: e.target.value }))
+                                  }
+                                  className="w-full rounded-lg bg-[#061126] border border-emerald-500/25 px-3 py-1.5 text-xs text-slate-100 focus:border-emerald-400 focus:outline-none resize-none"
+                                />
+                                {contactError ? (
+                                  <p className="text-[11px] text-red-400">{contactError}</p>
+                                ) : null}
+                                <button
+                                  type="submit"
+                                  disabled={contactSending}
+                                  className="w-full py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-xs hover:bg-emerald-400 transition-colors cursor-pointer disabled:opacity-50"
+                                >
+                                  {contactSending ? "Sending..." : "Send to Kibriya"}
+                                </button>
+                              </form>
+                            )}
+                          </div>
+                        ) : null}
+
+                        {/* Project Mini-Cards */}
+                        {!isLatestStreaming && getMatchedProjects(msg.content).length > 0 ? (
+                          <div className="mt-3 pt-3 border-t border-emerald-500/15 space-y-2 font-sans">
+                            {getMatchedProjects(msg.content).map((proj) => (
+                              <div
+                                key={proj.slug}
+                                className="rounded-lg bg-[#061126]/90 border border-primary/20 p-2.5 flex items-center gap-3"
+                              >
+                                <div className="w-14 h-10 relative rounded overflow-hidden shrink-0 bg-surface-dim">
+                                  <Image
+                                    src={proj.image}
+                                    alt={proj.shortTitle}
+                                    fill
+                                    unoptimized={
+                                      proj.image.startsWith("http") || proj.image.startsWith("/api/")
+                                    }
+                                    className="object-cover object-top"
+                                  />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-xs font-bold text-slate-100 truncate">
+                                    {proj.shortTitle}
+                                  </p>
+                                  <p className="text-[10px] text-slate-400 truncate">
+                                    {proj.category}
+                                  </p>
+                                  <div className="flex flex-wrap gap-1.5 mt-1.5">
+                                    <Link
+                                      href={`/projects/${proj.slug}`}
+                                      onClick={() => setOpen(false)}
+                                      className="px-2 py-0.5 rounded bg-primary/20 text-primary text-[10px] font-semibold hover:bg-primary/30 transition-colors"
+                                    >
+                                      Details
+                                    </Link>
+                                    <a
+                                      href={proj.live}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold hover:bg-emerald-500/25 transition-colors"
+                                    >
+                                      Live
+                                    </a>
+                                    <a
+                                      href={proj.github}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="px-2 py-0.5 rounded bg-slate-700/60 text-slate-200 text-[10px] font-semibold hover:bg-slate-700 transition-colors"
+                                    >
+                                      GitHub
+                                    </a>
+                                    {proj.githubBackend ? (
+                                      <a
+                                        href={proj.githubBackend}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2 py-0.5 rounded bg-slate-700/60 text-slate-200 text-[10px] font-semibold hover:bg-slate-700 transition-colors"
+                                      >
+                                        Backend
+                                      </a>
+                                    ) : null}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
                     </div>
                   )}
@@ -394,10 +608,10 @@ export function PersonalAgent() {
 
               {loading ? (
                 <div className="flex items-start">
-                  <div className="bg-surface-container-high/70 border border-primary/15 rounded-2xl rounded-bl-sm px-4 py-2.5 text-xs text-on-surface-variant flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:150ms]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:300ms]" />
+                  <div className="w-full rounded-xl bg-[#020814] border border-emerald-500/25 px-3.5 py-2.5 font-mono text-xs text-emerald-300 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                    <span className="text-emerald-500">&gt;</span>
+                    <span>{TOOL_STEPS[toolStepIndex]}</span>
                   </div>
                 </div>
               ) : null}

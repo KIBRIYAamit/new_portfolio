@@ -170,6 +170,9 @@ export async function getCustomProjects(): Promise<StoredProject[]> {
       techDetails: Array.isArray(doc.techDetails) ? doc.techDetails : [],
       image: String(doc.image || "/logo.jpg"),
       github: String(doc.github || "https://github.com"),
+      ...(typeof doc.githubBackend === "string" && doc.githubBackend.trim()
+        ? { githubBackend: doc.githubBackend.trim() }
+        : {}),
       live: String(doc.live || "https://example.com"),
       isCustom: true,
       order: typeof doc.order === "number" ? doc.order : undefined,
@@ -206,6 +209,9 @@ export async function getMergedProjects(): Promise<StoredProject[]> {
           techDetails: Array.isArray(doc.techDetails) ? doc.techDetails : [],
           image: String(doc.image || "/logo.jpg"),
           github: String(doc.github || "https://github.com"),
+          ...(typeof doc.githubBackend === "string" && doc.githubBackend.trim()
+            ? { githubBackend: doc.githubBackend.trim() }
+            : {}),
           live: String(doc.live || "https://example.com"),
           isCustom: true,
           order: typeof doc.order === "number" ? doc.order : undefined,

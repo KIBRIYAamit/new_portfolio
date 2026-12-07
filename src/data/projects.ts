@@ -20,6 +20,7 @@ export interface ProjectItem {
   }[];
   image: string;
   github: string;
+  githubBackend?: string;
   live: string;
 }
 

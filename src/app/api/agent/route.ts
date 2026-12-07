@@ -56,12 +56,49 @@ function buildFallbackReply(
   const matchedProject = projects.find(
     (p) =>
       q.includes(p.shortTitle.toLowerCase()) ||
-      q.includes(p.slug.toLowerCase()) ||
-      p.tags.some((t) => q.includes(t.toLowerCase()) && q.includes("project"))
+      q.includes(p.slug.toLowerCase())
   );
 
   if (matchedProject) {
     return `**${matchedProject.title}** (${matchedProject.category})\n\n${matchedProject.desc}\n\nTech stack: ${matchedProject.tags.join(", ")}\n\nGitHub: ${matchedProject.github}\nLive Demo: ${matchedProject.live}`;
+  }
+
+  // Smart Project & Tech Recommender for job descriptions, ideas, or tech queries
+  const isRecommendationQuery =
+    /\b(recommend|suggest|looking for|need a|build a|want a|similar|match|best project|with|using)\b/.test(
+      q
+    );
+
+  if (isRecommendationQuery) {
+    const words = q
+      .replace(/[^a-z0-9.\s-]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 2);
+
+    const scored = projects
+      .map((p) => {
+        const haystack = `${p.title} ${p.category} ${p.tagline} ${p.desc} ${p.tags.join(" ")}`.toLowerCase();
+        const matchedTags = p.tags.filter((t) => q.includes(t.toLowerCase()));
+        const wordHits = words.filter((w) => haystack.includes(w)).length;
+        return { project: p, score: matchedTags.length * 3 + wordHits, matchedTags };
+      })
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+
+    if (scored.length > 0) {
+      const list = scored
+        .map(({ project: p, matchedTags }) => {
+          const reason =
+            matchedTags.length > 0
+              ? `Matched stack: ${matchedTags.join(", ")}`
+              : `Category: ${p.category}`;
+          return `• **${p.shortTitle}** (${reason}) — ${p.tagline}\n  GitHub: ${p.github}\n  Live Demo: ${p.live}`;
+        })
+        .join("\n\n");
+
+      return `Based on your requirements, here are the best-matching projects from **${profile.name}**'s database:\n\n${list}`;
+    }
   }
 
   if (q.includes("contact") || q.includes("hire") || q.includes("email") || q.includes("reach")) {
@@ -169,6 +206,7 @@ export async function POST(request: Request) {
 - You can think independently and answer any general, coding, technical, or everyday question thoughtfully and clearly.
 - Whenever the visitor asks about Kibriya Amit (his projects, technologies, bio, timeline, certificate, or sending a contact message), use your MongoDB tools to look up live data and never invent projects or credentials.
 - Whenever someone asks about a project, provide the project details followed by its GitHub link and Live Demo link.
+- If a visitor describes a project idea, job requirement, or tech stack, recommend the best-matching projects and technologies from MongoDB with a brief reason why each fits.
 Keep responses concise, natural, and well-formatted.`,
           messages: [
             ...historyList.map((m) => ({
