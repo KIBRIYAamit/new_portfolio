@@ -161,6 +161,52 @@ export async function getOptionalPortfolioDb() {
   }
 }
 
+export function mapProjectDoc(doc: Record<string, unknown>): StoredProject {
+  const rawId = doc._id as { toString?: () => string } | undefined;
+  return {
+    id: rawId?.toString ? rawId.toString() : undefined,
+    slug: String(doc.slug || ""),
+    title: String(doc.title || ""),
+    shortTitle: String(doc.shortTitle || doc.title || ""),
+    tagline: String(doc.tagline || doc.desc || ""),
+    category: String(doc.category || "Web Application"),
+    tags: Array.isArray(doc.tags) ? doc.tags.map(String) : [],
+    desc: String(doc.desc || ""),
+    overview: String(doc.overview || doc.desc || ""),
+    highlights: Array.isArray(doc.highlights) ? doc.highlights : [],
+    techDetails: Array.isArray(doc.techDetails) ? doc.techDetails : [],
+    image: String(doc.image || "/logo.jpg"),
+    github: String(doc.github || "https://github.com"),
+    ...(typeof doc.githubBackend === "string" && doc.githubBackend.trim()
+      ? { githubBackend: doc.githubBackend.trim() }
+      : {}),
+    live: String(doc.live || "https://example.com"),
+    ...(typeof doc.problem === "string" ? { problem: doc.problem } : {}),
+    ...(typeof doc.solution === "string" ? { solution: doc.solution } : {}),
+    ...(typeof doc.status === "string"
+      ? { status: doc.status as StoredProject["status"] }
+      : {}),
+    ...(doc.architecture && typeof doc.architecture === "object"
+      ? { architecture: doc.architecture as StoredProject["architecture"] }
+      : {}),
+    ...(Array.isArray(doc.technicalChallenges)
+      ? {
+          technicalChallenges:
+            doc.technicalChallenges as StoredProject["technicalChallenges"],
+        }
+      : {}),
+    ...(Array.isArray(doc.myContribution)
+      ? { myContribution: doc.myContribution.map(String) }
+      : {}),
+    ...(Array.isArray(doc.learningOutcomes)
+      ? { learningOutcomes: doc.learningOutcomes.map(String) }
+      : {}),
+    isCustom: true,
+    order: typeof doc.order === "number" ? doc.order : undefined,
+    createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : undefined,
+  };
+}
+
 export async function getCustomProjects(): Promise<StoredProject[]> {
   const db = await getOptionalPortfolioDb();
   if (!db) return [];
@@ -172,28 +218,7 @@ export async function getCustomProjects(): Promise<StoredProject[]> {
       .sort({ order: 1, createdAt: -1 })
       .toArray();
 
-    return docs.map((doc) => ({
-      id: doc._id.toString(),
-      slug: String(doc.slug || ""),
-      title: String(doc.title || ""),
-      shortTitle: String(doc.shortTitle || doc.title || ""),
-      tagline: String(doc.tagline || doc.desc || ""),
-      category: String(doc.category || "Web Application"),
-      tags: Array.isArray(doc.tags) ? doc.tags.map(String) : [],
-      desc: String(doc.desc || ""),
-      overview: String(doc.overview || doc.desc || ""),
-      highlights: Array.isArray(doc.highlights) ? doc.highlights : [],
-      techDetails: Array.isArray(doc.techDetails) ? doc.techDetails : [],
-      image: String(doc.image || "/logo.jpg"),
-      github: String(doc.github || "https://github.com"),
-      ...(typeof doc.githubBackend === "string" && doc.githubBackend.trim()
-        ? { githubBackend: doc.githubBackend.trim() }
-        : {}),
-      live: String(doc.live || "https://example.com"),
-      isCustom: true,
-      order: typeof doc.order === "number" ? doc.order : undefined,
-      createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : undefined,
-    }));
+    return docs.map((doc) => mapProjectDoc(doc as Record<string, unknown>));
   } catch (error) {
     console.error("Failed to fetch custom projects:", error);
     return [];
@@ -211,28 +236,7 @@ export async function getMergedProjects(): Promise<StoredProject[]> {
         .toArray();
 
       if (docs.length > 0) {
-        const mapped: StoredProject[] = docs.map((doc) => ({
-          id: doc._id.toString(),
-          slug: String(doc.slug || ""),
-          title: String(doc.title || ""),
-          shortTitle: String(doc.shortTitle || doc.title || ""),
-          tagline: String(doc.tagline || doc.desc || ""),
-          category: String(doc.category || "Web Application"),
-          tags: Array.isArray(doc.tags) ? doc.tags.map(String) : [],
-          desc: String(doc.desc || ""),
-          overview: String(doc.overview || doc.desc || ""),
-          highlights: Array.isArray(doc.highlights) ? doc.highlights : [],
-          techDetails: Array.isArray(doc.techDetails) ? doc.techDetails : [],
-          image: String(doc.image || "/logo.jpg"),
-          github: String(doc.github || "https://github.com"),
-          ...(typeof doc.githubBackend === "string" && doc.githubBackend.trim()
-            ? { githubBackend: doc.githubBackend.trim() }
-            : {}),
-          live: String(doc.live || "https://example.com"),
-          isCustom: true,
-          order: typeof doc.order === "number" ? doc.order : undefined,
-          createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : undefined,
-        }));
+        const mapped = docs.map((doc) => mapProjectDoc(doc as Record<string, unknown>));
 
         // Newly added admin items (no numeric order) appear first, followed by ordered items
         const unordered = mapped.filter((item) => typeof item.order !== "number");
@@ -473,11 +477,16 @@ export async function getTechnologiesData(category?: TechCategory): Promise<Norm
     getMergedProjects(),
   ]);
 
-  const baseList =
-    customTechs.length > 0
-      ? customTechs.map((t) => ({ name: t.name, category: t.category }))
-      : DEFAULT_SKILLS;
+  // Merge DB technologies with DEFAULT_SKILLS so partial DB records never erase built-in skills
+  const mergedMap = new Map<string, { name: string; category: TechCategory }>();
+  for (const s of DEFAULT_SKILLS) {
+    mergedMap.set(s.name.toLowerCase(), s);
+  }
+  for (const t of customTechs) {
+    mergedMap.set(t.name.toLowerCase(), { name: t.name, category: t.category });
+  }
 
+  const baseList = Array.from(mergedMap.values());
   const filtered = category ? baseList.filter((t) => t.category === category) : baseList;
 
   return filtered.map((tech) => {
@@ -528,11 +537,14 @@ export interface JobMatchResult {
     title: string;
     category: string;
     matchedTags: string[];
+    matchedFeatures: string[];
+    evidence: string;
     detailPath: string;
     github: string;
     live: string;
   }[];
   unverifiedKeywords: string[];
+  overallAssessment: string;
   note: string;
 }
 
@@ -554,10 +566,19 @@ export async function matchProjectsToRequirements(
 
   const scored = allProjects
     .map((p) => {
-      const haystack = `${p.title} ${p.category} ${p.tagline} ${p.desc} ${p.tags.join(" ")}`.toLowerCase();
+      const featureText = p.highlights.map((h) => `${h.title} ${h.description}`).join(" ");
+      const haystack = `${p.title} ${p.category} ${p.tagline} ${p.desc} ${featureText} ${p.tags.join(" ")}`.toLowerCase();
       const matchedTags = p.tags.filter((t) => q.includes(t.toLowerCase()));
+      const matchedFeatures = p.highlights
+        .filter((h) => words.some((w) => `${h.title} ${h.description}`.toLowerCase().includes(w)))
+        .map((h) => h.title);
       const wordHits = words.filter((w) => haystack.includes(w)).length;
-      return { project: p, score: matchedTags.length * 3 + wordHits, matchedTags };
+      return {
+        project: p,
+        score: matchedTags.length * 3 + matchedFeatures.length * 2 + wordHits,
+        matchedTags,
+        matchedFeatures,
+      };
     })
     .filter((item) => item.score > 0)
     .sort((a, b) => b.score - a.score)
@@ -585,18 +606,30 @@ export async function matchProjectsToRequirements(
     (kw) => q.includes(kw) && !knownLower.has(kw)
   );
 
+  const relevantProjects = scored.map(({ project: p, matchedTags, matchedFeatures }) => ({
+    shortTitle: p.shortTitle,
+    title: p.title,
+    category: p.category,
+    matchedTags,
+    matchedFeatures,
+    evidence: p.problem
+      ? `${p.problem} Implemented with ${p.tags.join(", ")}.`
+      : p.desc,
+    detailPath: `/projects/${p.slug}`,
+    github: p.github,
+    live: p.live,
+  }));
+
+  const overallAssessment =
+    relevantProjects.length > 0
+      ? `Found ${matchedSkills.length} matching documented skills and ${relevantProjects.length} relevant projects.`
+      : "No direct project match found for these requirements in the portfolio.";
+
   return {
     matchedSkills,
-    relevantProjects: scored.map(({ project: p, matchedTags }) => ({
-      shortTitle: p.shortTitle,
-      title: p.title,
-      category: p.category,
-      matchedTags,
-      detailPath: `/projects/${p.slug}`,
-      github: p.github,
-      live: p.live,
-    })),
+    relevantProjects,
     unverifiedKeywords,
+    overallAssessment,
     note: "All matches are grounded strictly in documented portfolio projects and skills. Years of professional employment or unlisted technologies cannot be verified.",
   };
 }

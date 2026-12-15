@@ -280,6 +280,19 @@ async function run() {
           name: "Kibriya Amit",
           headline: "Full Stack Web Developer",
           bio: "Proficient in React.js, Next.js and Node.js, I build scalable, high-performance applications. Expertise in MongoDB. I deliver innovative real-time systems and impactful solutions.",
+          professionalSummary:
+            "Full-stack web developer focused on React.js, Next.js, TypeScript, Node.js, Express, and MongoDB, with hands-on personal projects spanning marketplaces, EdTech booking systems, and dashboards.",
+          developmentInterests: [
+            "Full-Stack Web Applications",
+            "Next.js & React Architecture",
+            "REST APIs & MongoDB",
+            "AI-Powered Developer Workflows",
+          ],
+          careerInterests: [
+            "Junior Full-Stack Developer",
+            "Frontend / Next.js Developer",
+            "Freelance Web Application Projects",
+          ],
           location: "Kishoreganj, Dhaka, Bangladesh",
           email: "kibriyaamit17@gmail.com",
           github: "https://github.com/kibriya41",

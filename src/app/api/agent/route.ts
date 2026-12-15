@@ -3,16 +3,17 @@ import { streamText, tool, stepCountIs } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { z } from "zod";
 import { AGENT_SYSTEM_PROMPT } from "@/lib/agentPrompt";
+import { saveContactSubmission } from "@/lib/contactService";
 import {
   getCertificationsData,
   getMergedProjects,
-  getOptionalPortfolioDb,
   getProfileData,
   getProjectDetailsByQuery,
   getTechnologiesData,
   getTimelineData,
   matchProjectsToRequirements,
   type CertificationEntry,
+  type NormalizedSkill,
   type ProfileEntry,
   type StoredProject,
   type TimelineEntry,
@@ -41,14 +42,14 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-function buildFallbackReply(
+async function buildFallbackReply(
   query: string,
   projects: StoredProject[],
-  techNames: string[],
+  skills: NormalizedSkill[],
   profile: ProfileEntry,
   timeline: { experiences: TimelineEntry[]; educations: TimelineEntry[] },
   certifications: CertificationEntry[]
-): string {
+): Promise<string> {
   const q = query.toLowerCase();
   const primaryCert = certifications[0];
 
@@ -59,7 +60,13 @@ function buildFallbackReply(
   );
 
   if (matchedProject) {
-    return `**${matchedProject.title}** (${matchedProject.category})\n\n${matchedProject.desc}\n\nTech stack: ${matchedProject.tags.join(", ")}\n\nGitHub: ${matchedProject.github}\nLive Demo: ${matchedProject.live}`;
+    const detailed = (await getProjectDetailsByQuery(matchedProject.slug)) || matchedProject;
+    const problemLine = detailed.problem ? `\n\n**Problem**: ${detailed.problem}` : "";
+    const contribLine =
+      detailed.myContribution && detailed.myContribution.length > 0
+        ? `\n**Contribution**: ${detailed.myContribution[0]}`
+        : "";
+    return `**${detailed.title}** (${detailed.category})${problemLine}\n\n${detailed.desc}${contribLine}\n\nTech stack: ${detailed.tags.join(", ")}\n\nGitHub: ${detailed.github}\nLive Demo: ${detailed.live}`;
   }
 
   const isRecommendationQuery =
@@ -68,34 +75,23 @@ function buildFallbackReply(
     );
 
   if (isRecommendationQuery) {
-    const words = q
-      .replace(/[^a-z0-9.\s-]/g, " ")
-      .split(/\s+/)
-      .filter((w) => w.length >= 2);
-
-    const scored = projects
-      .map((p) => {
-        const haystack = `${p.title} ${p.category} ${p.tagline} ${p.desc} ${p.tags.join(" ")}`.toLowerCase();
-        const matchedTags = p.tags.filter((t) => q.includes(t.toLowerCase()));
-        const wordHits = words.filter((w) => haystack.includes(w)).length;
-        return { project: p, score: matchedTags.length * 3 + wordHits, matchedTags };
-      })
-      .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3);
-
-    if (scored.length > 0) {
-      const list = scored
-        .map(({ project: p, matchedTags }) => {
+    const match = await matchProjectsToRequirements(query);
+    if (match.relevantProjects.length > 0) {
+      const list = match.relevantProjects
+        .slice(0, 3)
+        .map((p) => {
           const reason =
-            matchedTags.length > 0
-              ? `Matched stack: ${matchedTags.join(", ")}`
+            p.matchedTags.length > 0
+              ? `Matched stack: ${p.matchedTags.join(", ")}`
               : `Category: ${p.category}`;
-          return `• **${p.shortTitle}** (${reason}) — ${p.tagline}\n  GitHub: ${p.github}\n  Live Demo: ${p.live}`;
+          return `• **${p.shortTitle}** (${reason}) — ${p.evidence}\n  GitHub: ${p.github}\n  Live Demo: ${p.live}`;
         })
         .join("\n\n");
-
-      return `Based on your requirements, here are the best-matching projects from **${profile.name}**'s database:\n\n${list}`;
+      const gapNote =
+        match.unverifiedKeywords.length > 0
+          ? `\n\nUnverified requirements: ${match.unverifiedKeywords.join(", ")}`
+          : "";
+      return `Based on your requirements, here are the best-matching projects from **${profile.name}**'s database:\n\n${list}${gapNote}`;
     }
   }
 
@@ -115,7 +111,13 @@ function buildFallbackReply(
   }
 
   if (q.includes("skill") || q.includes("tech") || q.includes("stack") || q.includes("know")) {
-    return `Kibriya works across the full stack:\n• **Frontend**: TypeScript, JavaScript, React, Next.js, Tailwind CSS, HTML5, CSS3\n• **Backend & DB**: Node.js, Express, MongoDB\n• **Tools & AI**: Git, GitHub, Antigravity, Cursor, Claude Code, ChatGPT, Gemini\n\nTotal listed technologies: ${techNames.length}.`;
+    const engineering = skills
+      .filter((s) => s.category !== "AI & Prompts")
+      .map((s) => s.name);
+    const aiTools = skills
+      .filter((s) => s.category === "AI & Prompts")
+      .map((s) => s.name);
+    return `${profile.name}'s documented stack:\n• **Engineering Technologies**: ${engineering.join(", ")}\n• **AI-Assisted Tools**: ${aiTools.join(", ")}\n\nTotal listed: ${skills.length}.`;
   }
 
   if (q.includes("project") || q.includes("work") || q.includes("build") || q.includes("portfolio")) {
@@ -188,17 +190,27 @@ export async function POST(request: Request) {
       try {
         const google = createGoogleGenerativeAI({ apiKey: geminiKey });
 
-        const historyList: ChatMessage[] = Array.isArray(body.history)
+        const rawHistory: ChatMessage[] = Array.isArray(body.history)
           ? body.history
               .filter(
                 (m): m is ChatMessage =>
                   typeof m === "object" &&
                   m !== null &&
                   ((m as ChatMessage).role === "user" || (m as ChatMessage).role === "assistant") &&
-                  typeof (m as ChatMessage).content === "string"
+                  typeof (m as ChatMessage).content === "string" &&
+                  (m as ChatMessage).content.trim().length > 0 &&
+                  (m as ChatMessage).content.length <= 2000
               )
               .slice(-8)
           : [];
+
+        const lastHistory = rawHistory[rawHistory.length - 1];
+        const historyList =
+          lastHistory &&
+          lastHistory.role === "user" &&
+          lastHistory.content.trim() === message
+            ? rawHistory.slice(0, -1)
+            : rawHistory;
 
         const result = streamText({
           model: google("gemini-2.5-pro"),
@@ -316,26 +328,30 @@ export async function POST(request: Request) {
 
             saveContactMessage: tool({
               description:
-                "Save a visitor's contact message directly into Kibriya Amit's MongoDB contacts inbox after confirmation.",
+                "Save a visitor's contact message directly into Kibriya Amit's MongoDB contacts inbox after explicit visitor confirmation.",
               inputSchema: z.object({
                 name: z.string().min(1).max(120),
                 email: z.string().email().max(160),
                 subject: z.string().max(200).optional(),
                 message: z.string().min(1).max(2000),
+                confirmed: z.boolean().describe("Must be true only after visitor explicitly confirms"),
               }),
-              execute: async ({ name, email, subject, message: bodyText }) => {
-                const db = await getOptionalPortfolioDb();
-                if (!db) {
-                  return { saved: false, reason: "Database is currently offline." };
+              execute: async ({ name, email, subject, message: bodyText, confirmed }) => {
+                if (!confirmed) {
+                  return {
+                    saved: false,
+                    reason: "Visitor confirmation is required before submitting.",
+                  };
                 }
-                const res = await db.collection("contacts").insertOne({
-                  name: name.trim(),
-                  email: email.trim(),
-                  subject: subject?.trim() || "Sent via Portfolio AI Assistant",
-                  message: bodyText.trim(),
-                  createdAt: new Date(),
+                const res = await saveContactSubmission({
+                  name,
+                  email,
+                  subject: subject || "Sent via Portfolio AI Assistant",
+                  message: bodyText,
                 });
-                return { saved: true, id: res.insertedId.toString() };
+                return res.ok
+                  ? { saved: true, id: res.id }
+                  : { saved: false, reason: res.error };
               },
             }),
           },
@@ -380,12 +396,10 @@ export async function POST(request: Request) {
       getCertificationsData(),
     ]);
 
-    const techNames = skills.map((s) => s.name);
-
-    const fallbackText = buildFallbackReply(
+    const fallbackText = await buildFallbackReply(
       message,
       projects,
-      techNames,
+      skills,
       profile,
       timeline,
       certifications

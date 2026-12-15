@@ -258,7 +258,7 @@ export function PersonalAgent({ projects = [] }: { projects?: ProjectItem[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: trimmed,
-          history: nextMessages.slice(-6).map((m) => ({
+          history: messages.slice(-6).map((m) => ({
             role: m.role,
             content: m.content,
           })),
