@@ -49,7 +49,7 @@ function testProfileSyncWithSeed() {
 
 function testHistoryDeduplication() {
   const ui = fs.readFileSync(path.join(root, "src/components/ui/PersonalAgent.tsx"), "utf8");
-  assert.ok(ui.includes("history: messages.slice(-6)"), "PersonalAgent should send prior messages only");
+  assert.ok(ui.includes("history: baseMessages.slice(-6)"), "PersonalAgent should send prior messages only");
 
   const route = fs.readFileSync(path.join(root, "src/app/api/agent/route.ts"), "utf8");
   assert.ok(route.includes("lastHistory.content.trim() === message"), "route.ts should deduplicate trailing user message");
