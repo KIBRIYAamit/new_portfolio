@@ -259,6 +259,7 @@ export function Skills({
                         name={customMatch.name}
                         color={customMatch.color}
                         iconKey={customMatch.iconKey}
+                        iconUrl={customMatch.iconUrl}
                         className="size-9 transition-transform group-hover:rotate-6 group-hover:scale-110"
                       />
                     ) : (
@@ -285,9 +286,22 @@ export function Skills({
         <div className="flex w-max animate-marquee whitespace-nowrap gap-12 select-none hover:[animation-play-state:paused]">
           {[...allSkills, ...allSkills, ...allSkills].map((skill, i) => {
             const Icon = skill.icon;
+            const customMatch = customTechnologies.find(
+              (t) => t.name.toLowerCase() === skill.name.toLowerCase()
+            );
             return (
               <div key={i} className="flex items-center gap-3 text-on-surface-variant font-medium tracking-wide">
-                <Icon className="size-6" style={{ color: skill.color }} />
+                {customMatch ? (
+                  <TechLogo
+                    name={customMatch.name}
+                    color={customMatch.color}
+                    iconKey={customMatch.iconKey}
+                    iconUrl={customMatch.iconUrl}
+                    className="size-6"
+                  />
+                ) : (
+                  <Icon className="size-6" style={{ color: skill.color }} />
+                )}
                 <span>{skill.name}</span>
                 <span className="text-primary/20 mx-4">•</span>
               </div>

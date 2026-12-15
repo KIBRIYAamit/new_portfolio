@@ -75,7 +75,10 @@ export function AdminDashboard({
     category: "Frontend" as TechCategory,
     color: "#38BDF8",
     iconKey: "code",
+    iconUrl: "",
   });
+  const [techIconFile, setTechIconFile] = useState<File | null>(null);
+  const [techIconPreview, setTechIconPreview] = useState<string>("");
   const [techStatus, setTechStatus] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
   const [savingTech, setSavingTech] = useState(false);
 
@@ -163,11 +166,26 @@ export function AdminDashboard({
     setTechStatus(null);
 
     try {
-      const res = await fetch("/api/admin/technologies", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(techForm),
-      });
+      let res: Response;
+      if (techIconFile) {
+        const formData = new FormData();
+        formData.append("name", techForm.name);
+        formData.append("category", techForm.category);
+        formData.append("color", techForm.color);
+        formData.append("iconKey", techForm.iconKey);
+        if (techForm.iconUrl) formData.append("iconUrl", techForm.iconUrl);
+        formData.append("iconFile", techIconFile);
+        res = await fetch("/api/admin/technologies", {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        res = await fetch("/api/admin/technologies", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(techForm),
+        });
+      }
       const data = (await res.json()) as {
         success?: boolean;
         data?: CustomTechnology;
@@ -185,7 +203,11 @@ export function AdminDashboard({
         category: "Frontend",
         color: "#38BDF8",
         iconKey: "code",
+        iconUrl: "",
       });
+      if (techIconPreview) URL.revokeObjectURL(techIconPreview);
+      setTechIconFile(null);
+      setTechIconPreview("");
       setTechStatus({ type: "ok", msg: `Added "${data.data.name}" to your tech stack.` });
     } catch {
       setTechStatus({ type: "err", msg: "Network error while saving technology." });
@@ -634,6 +656,43 @@ export function AdminDashboard({
                 </div>
               </div>
 
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+                    Upload Original Logo / Image (saved to MongoDB)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      if (techIconPreview) URL.revokeObjectURL(techIconPreview);
+                      setTechIconFile(file);
+                      setTechIconPreview(file ? URL.createObjectURL(file) : "");
+                    }}
+                    className="w-full text-xs text-on-surface-variant file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/15 file:text-primary file:font-semibold hover:file:bg-primary/25 cursor-pointer"
+                  />
+                  {techIconFile ? (
+                    <p className="text-xs text-emerald-500 mt-1">
+                      Selected: {techIconFile.name} ({Math.round(techIconFile.size / 1024)} KB)
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
+                    Or Custom Logo Image URL (optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={techForm.iconUrl}
+                    onChange={(e) => setTechForm((t) => ({ ...t, iconUrl: e.target.value }))}
+                    placeholder="https://... or /logo.png (auto-detects brand icon if empty)"
+                    className="w-full bg-surface-container-lowest/60 border border-primary/15 rounded-lg px-3.5 py-2 text-sm text-on-surface focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+
               {/* Live Badge Preview */}
               <div className="p-4 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full border border-primary/25 bg-surface-container-high/50 flex items-center justify-center">
@@ -641,6 +700,7 @@ export function AdminDashboard({
                     name={techForm.name || "Code"}
                     color={techForm.color}
                     iconKey={techForm.iconKey}
+                    iconUrl={techIconPreview || techForm.iconUrl || undefined}
                     className="size-7"
                   />
                 </div>
@@ -692,6 +752,7 @@ export function AdminDashboard({
                           name={tech.name}
                           color={tech.color}
                           iconKey={tech.iconKey}
+                          iconUrl={tech.iconUrl}
                           className="size-6 shrink-0"
                         />
                         <div className="min-w-0">

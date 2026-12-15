@@ -8,6 +8,8 @@ export interface CustomTechnology {
   category: TechCategory;
   color: string;
   iconKey: string;
+  iconUrl?: string;
+  mediaKey?: string;
   order?: number;
   createdAt?: string;
 }
@@ -301,6 +303,12 @@ export async function getCustomTechnologies(): Promise<CustomTechnology[]> {
       category: (doc.category as TechCategory) || "Frontend",
       color: String(doc.color || "#38BDF8"),
       iconKey: String(doc.iconKey || "code"),
+      ...(typeof doc.iconUrl === "string" && doc.iconUrl.trim()
+        ? { iconUrl: doc.iconUrl.trim() }
+        : {}),
+      ...(typeof doc.mediaKey === "string" && doc.mediaKey.trim()
+        ? { mediaKey: doc.mediaKey.trim() }
+        : {}),
       order: typeof doc.order === "number" ? doc.order : undefined,
       createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : undefined,
     }));

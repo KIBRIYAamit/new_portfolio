@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { ObjectId } from "mongodb";
+import { Binary, ObjectId } from "mongodb";
 import { isAdminAuthenticated } from "@/lib/adminAuth";
 import {
   getCustomTechnologies,
   getOptionalPortfolioDb,
   type TechCategory,
 } from "@/lib/portfolioData";
+
+const MAX_ICON_BYTES = 2 * 1024 * 1024; // 2 MB
 
 const ALLOWED_CATEGORIES: TechCategory[] = [
   "Frontend",
@@ -27,6 +29,26 @@ const ALLOWED_ICON_KEYS = new Set([
   "server",
   "wrench",
 ]);
+
+function toSlug(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function isSafeIconUrl(url: string): boolean {
+  if (url.startsWith("/") && !url.startsWith("//")) return true;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -51,7 +73,31 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as Record<string, unknown>;
+    const contentTypeHeader = request.headers.get("content-type") || "";
+    let body: Record<string, unknown> = {};
+    let uploadedFile: File | null = null;
+
+    if (contentTypeHeader.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      const getStr = (key: string) => {
+        const val = formData.get(key);
+        return typeof val === "string" ? val : "";
+      };
+      body = {
+        name: getStr("name"),
+        category: getStr("category"),
+        color: getStr("color"),
+        iconKey: getStr("iconKey"),
+        iconUrl: getStr("iconUrl"),
+      };
+      const fileEntry = formData.get("iconFile");
+      if (fileEntry instanceof File && fileEntry.size > 0) {
+        uploadedFile = fileEntry;
+      }
+    } else {
+      body = (await request.json()) as Record<string, unknown>;
+    }
+
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const category = typeof body.category === "string" ? (body.category.trim() as TechCategory) : "Frontend";
     const color = typeof body.color === "string" && /^#[0-9a-fA-F]{3,8}$/.test(body.color.trim())
@@ -60,6 +106,7 @@ export async function POST(request: Request) {
     const iconKey = typeof body.iconKey === "string" && ALLOWED_ICON_KEYS.has(body.iconKey.trim())
       ? body.iconKey.trim()
       : "code";
+    const iconUrlInput = typeof body.iconUrl === "string" ? body.iconUrl.trim() : "";
 
     if (!name) {
       return NextResponse.json({ error: "Technology name is required." }, { status: 400 });
@@ -69,12 +116,59 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid technology category." }, { status: 400 });
     }
 
+    if (iconUrlInput && !isSafeIconUrl(iconUrlInput)) {
+      return NextResponse.json(
+        { error: "Icon URL must be a local /path or an http(s) URL." },
+        { status: 400 }
+      );
+    }
+
+    if (uploadedFile) {
+      if (!uploadedFile.type.startsWith("image/")) {
+        return NextResponse.json(
+          { error: "Uploaded logo must be an image (PNG, SVG, JPG, WebP)." },
+          { status: 400 }
+        );
+      }
+      if (uploadedFile.size > MAX_ICON_BYTES) {
+        return NextResponse.json(
+          { error: "Logo image must be 2 MB or smaller." },
+          { status: 400 }
+        );
+      }
+    }
+
+    const now = new Date();
+    let finalIconUrl = iconUrlInput || undefined;
+    let mediaKey: string | undefined;
+
+    if (uploadedFile) {
+      const arrayBuffer = await uploadedFile.arrayBuffer();
+      const buffer = Buffer.from(arrayBuffer);
+      const baseSlug = toSlug(name) || "tech";
+      mediaKey = `tech-${baseSlug}-${Date.now()}`;
+
+      await db.collection("media").insertOne({
+        key: mediaKey,
+        filename: uploadedFile.name || `${baseSlug}.png`,
+        contentType: uploadedFile.type || "image/png",
+        size: buffer.byteLength,
+        data: new Binary(buffer),
+        createdAt: now,
+        updatedAt: now,
+      });
+
+      finalIconUrl = `/api/media/${mediaKey}`;
+    }
+
     const doc = {
       name,
       category,
       color,
       iconKey,
-      createdAt: new Date(),
+      ...(finalIconUrl ? { iconUrl: finalIconUrl } : {}),
+      ...(mediaKey ? { mediaKey } : {}),
+      createdAt: now,
     };
 
     const result = await db.collection("technologies").insertOne(doc);
@@ -89,6 +183,8 @@ export async function POST(request: Request) {
           category: doc.category,
           color: doc.color,
           iconKey: doc.iconKey,
+          ...(finalIconUrl ? { iconUrl: finalIconUrl } : {}),
+          ...(mediaKey ? { mediaKey } : {}),
           createdAt: doc.createdAt.toISOString(),
         },
       },
@@ -120,9 +216,14 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "Valid technology ID is required." }, { status: 400 });
     }
 
-    const result = await db.collection("technologies").deleteOne({ _id: new ObjectId(id) });
-    if (result.deletedCount === 0) {
+    const existing = await db.collection("technologies").findOne({ _id: new ObjectId(id) });
+    if (!existing) {
       return NextResponse.json({ error: "Technology not found." }, { status: 404 });
+    }
+
+    await db.collection("technologies").deleteOne({ _id: new ObjectId(id) });
+    if (typeof existing.mediaKey === "string" && existing.mediaKey) {
+      await db.collection("media").deleteOne({ key: existing.mediaKey });
     }
 
     revalidatePath("/");

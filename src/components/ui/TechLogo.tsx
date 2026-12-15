@@ -173,6 +173,7 @@ interface TechLogoProps {
   name: string;
   color: string;
   iconKey?: string;
+  iconUrl?: string;
   className?: string;
 }
 
@@ -180,26 +181,39 @@ export function TechLogo({
   name,
   color,
   iconKey = "code",
+  iconUrl,
   className = "size-6",
 }: TechLogoProps) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const key = name.trim().toLowerCase();
   const BuiltInIcon = BUILT_IN_ICONS[key];
+
+  if (iconUrl && failedSrc !== iconUrl) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={iconUrl}
+        alt={name}
+        onError={() => setFailedSrc(iconUrl)}
+        className={`${className} object-contain rounded`}
+      />
+    );
+  }
 
   if (BuiltInIcon) {
     return <BuiltInIcon className={className} style={{ color }} />;
   }
 
   const slug = toSimpleIconSlug(name);
-  const cleanHex = color.replace(/^#/, "") || "38BDF8";
+  const simpleIconSrc = slug ? `https://cdn.simpleicons.org/${slug}` : "";
 
-  if (slug && !imgFailed) {
+  if (simpleIconSrc && failedSrc !== simpleIconSrc) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={`https://cdn.simpleicons.org/${slug}/${cleanHex}`}
+        src={simpleIconSrc}
         alt={name}
-        onError={() => setImgFailed(true)}
+        onError={() => setFailedSrc(simpleIconSrc)}
         className={`${className} object-contain`}
       />
     );
