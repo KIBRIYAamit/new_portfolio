@@ -2,13 +2,16 @@ import { NextResponse } from "next/server";
 import { streamText, tool, stepCountIs } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { z } from "zod";
+import { AGENT_SYSTEM_PROMPT } from "@/lib/agentPrompt";
 import {
   getCertificationsData,
-  getCustomTechnologies,
   getMergedProjects,
   getOptionalPortfolioDb,
   getProfileData,
+  getProjectDetailsByQuery,
+  getTechnologiesData,
   getTimelineData,
+  matchProjectsToRequirements,
   type CertificationEntry,
   type ProfileEntry,
   type StoredProject,
@@ -20,27 +23,23 @@ interface ChatMessage {
   content: string;
 }
 
-const BUILT_IN_SKILLS = [
-  "TypeScript",
-  "JavaScript",
-  "HTML5",
-  "CSS3",
-  "React",
-  "Next.js",
-  "Tailwind CSS",
-  "Node.js",
-  "Express",
-  "MongoDB",
-  "Git",
-  "GitHub",
-  "Antigravity",
-  "Claude Code Terminal",
-  "Cursor",
-  "Codex",
-  "Kimi",
-  "ChatGPT",
-  "Gemini",
-];
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 20;
+const ipHits = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = ipHits.get(ip);
+  if (!entry || now > entry.resetAt) {
+    ipHits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
 
 function buildFallbackReply(
   query: string,
@@ -63,7 +62,6 @@ function buildFallbackReply(
     return `**${matchedProject.title}** (${matchedProject.category})\n\n${matchedProject.desc}\n\nTech stack: ${matchedProject.tags.join(", ")}\n\nGitHub: ${matchedProject.github}\nLive Demo: ${matchedProject.live}`;
   }
 
-  // Smart Project & Tech Recommender for job descriptions, ideas, or tech queries
   const isRecommendationQuery =
     /\b(recommend|suggest|looking for|need a|build a|want a|similar|match|best project|with|using)\b/.test(
       q
@@ -156,6 +154,15 @@ function buildFallbackReply(
 }
 
 export async function POST(request: Request) {
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (!checkRateLimit(clientIp)) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait a moment and try again." },
+      { status: 429 }
+    );
+  }
+
   try {
     const body = (await request.json()) as {
       message?: unknown;
@@ -202,12 +209,7 @@ export async function POST(request: Request) {
               },
             },
           },
-          system: `You are Kibriya Amit's personal AI assistant.
-- You can think independently and answer any general, coding, technical, or everyday question thoughtfully and clearly.
-- Whenever the visitor asks about Kibriya Amit (his projects, technologies, bio, timeline, certificate, or sending a contact message), use your MongoDB tools to look up live data and never invent projects or credentials.
-- Whenever someone asks about a project, provide the project details followed by its GitHub link and Live Demo link.
-- If a visitor describes a project idea, job requirement, or tech stack, recommend the best-matching projects and technologies from MongoDB with a brief reason why each fits.
-Keep responses concise, natural, and well-formatted.`,
+          system: AGENT_SYSTEM_PROMPT,
           messages: [
             ...historyList.map((m) => ({
               role: m.role,
@@ -218,9 +220,9 @@ Keep responses concise, natural, and well-formatted.`,
           stopWhen: stepCountIs(4),
           tools: {
             getProjects: tool({
-              description: "Search or list Kibriya Amit's portfolio projects from MongoDB.",
+              description: "List or search Kibriya Amit's portfolio project summaries.",
               inputSchema: z.object({
-                query: z.string().optional().describe("Optional keyword or tech tag to filter projects"),
+                query: z.string().optional().describe("Optional keyword or tech tag"),
               }),
               execute: async ({ query }) => {
                 const all = await getMergedProjects();
@@ -238,50 +240,53 @@ Keep responses concise, natural, and well-formatted.`,
                 return {
                   total: filtered.length,
                   projects: filtered.slice(0, 8).map((p) => ({
+                    slug: p.slug,
                     title: p.title,
                     shortTitle: p.shortTitle,
                     category: p.category,
                     tags: p.tags,
-                    desc: p.desc,
-                    detailPath: `/projects/${p.slug}`,
-                    live: p.live,
+                    tagline: p.tagline,
                     github: p.github,
+                    githubBackend: p.githubBackend,
+                    live: p.live,
+                    detailPath: `/projects/${p.slug}`,
                   })),
                 };
               },
             }),
 
+            getProjectDetails: tool({
+              description:
+                "Retrieve complete deep technical documentation for a specific project (problem, solution, architecture, challenges, personal contribution, links).",
+              inputSchema: z.object({
+                projectNameOrSlug: z.string().min(1).describe("Project name or slug"),
+              }),
+              execute: async ({ projectNameOrSlug }) => {
+                const project = await getProjectDetailsByQuery(projectNameOrSlug);
+                if (!project) {
+                  return { found: false, message: "Project not found in portfolio." };
+                }
+                return { found: true, project };
+              },
+            }),
+
             getTechnologies: tool({
-              description: "List Kibriya Amit's technologies and skills from MongoDB.",
+              description:
+                "Retrieve categorized technical skills with related projects from the portfolio knowledge base.",
               inputSchema: z.object({
                 category: z
                   .enum(["Frontend", "Backend/DB", "Tools", "AI & Prompts"])
-                  .optional()
-                  .describe("Optional category filter"),
+                  .optional(),
               }),
               execute: async ({ category }) => {
-                const customTechs = await getCustomTechnologies();
-                if (customTechs.length > 0) {
-                  const list = category
-                    ? customTechs.filter((t) => t.category === category)
-                    : customTechs;
-                  return {
-                    source: "database",
-                    count: list.length,
-                    technologies: list.map((t) => ({ name: t.name, category: t.category })),
-                  };
-                }
-                return {
-                  source: "default",
-                  count: BUILT_IN_SKILLS.length,
-                  technologies: BUILT_IN_SKILLS.map((name) => ({ name })),
-                };
+                const skills = await getTechnologiesData(category);
+                return { count: skills.length, skills };
               },
             }),
 
             getAboutMe: tool({
               description:
-                "Get Kibriya Amit's profile, bio, location, availability, contact details, timeline, and Programming Hero certificate from MongoDB.",
+                "Retrieve Kibriya Amit's verified profile, bio, career interests, timeline (experience & education), and Programming Hero certificate.",
               inputSchema: z.object({}),
               execute: async () => {
                 const [profile, timeline, certifications] = await Promise.all([
@@ -298,14 +303,25 @@ Keep responses concise, natural, and well-formatted.`,
               },
             }),
 
+            matchProjectsToRequirements: tool({
+              description:
+                "Match a job description or technical requirement list against Kibriya Amit's documented skills and projects, identifying strong matches and unverified gaps.",
+              inputSchema: z.object({
+                requirements: z.string().min(3).describe("Job description or requirements text"),
+              }),
+              execute: async ({ requirements }) => {
+                return matchProjectsToRequirements(requirements);
+              },
+            }),
+
             saveContactMessage: tool({
               description:
-                "Save a visitor's contact message directly into Kibriya Amit's MongoDB contacts inbox.",
+                "Save a visitor's contact message directly into Kibriya Amit's MongoDB contacts inbox after confirmation.",
               inputSchema: z.object({
-                name: z.string().min(1),
-                email: z.string().email(),
-                subject: z.string().optional(),
-                message: z.string().min(1),
+                name: z.string().min(1).max(120),
+                email: z.string().email().max(160),
+                subject: z.string().max(200).optional(),
+                message: z.string().min(1).max(2000),
               }),
               execute: async ({ name, email, subject, message: bodyText }) => {
                 const db = await getOptionalPortfolioDb();
@@ -313,10 +329,10 @@ Keep responses concise, natural, and well-formatted.`,
                   return { saved: false, reason: "Database is currently offline." };
                 }
                 const res = await db.collection("contacts").insertOne({
-                  name,
-                  email,
-                  subject: subject || "Sent via Portfolio AI Assistant",
-                  message: bodyText,
+                  name: name.trim(),
+                  email: email.trim(),
+                  subject: subject?.trim() || "Sent via Portfolio AI Assistant",
+                  message: bodyText.trim(),
                   createdAt: new Date(),
                 });
                 return { saved: true, id: res.insertedId.toString() };
@@ -356,17 +372,15 @@ Keep responses concise, natural, and well-formatted.`,
       }
     }
 
-    const [projects, customTechs, profile, timeline, certifications] = await Promise.all([
+    const [projects, skills, profile, timeline, certifications] = await Promise.all([
       getMergedProjects(),
-      getCustomTechnologies(),
+      getTechnologiesData(),
       getProfileData(),
       getTimelineData(),
       getCertificationsData(),
     ]);
 
-    const techNames = Array.from(
-      new Set([...customTechs.map((t) => t.name), ...BUILT_IN_SKILLS])
-    );
+    const techNames = skills.map((s) => s.name);
 
     const fallbackText = buildFallbackReply(
       message,

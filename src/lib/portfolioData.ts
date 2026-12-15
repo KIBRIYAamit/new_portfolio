@@ -23,6 +23,9 @@ export interface ProfileEntry {
   name: string;
   headline: string;
   bio: string;
+  professionalSummary: string;
+  developmentInterests: string[];
+  careerInterests: string[];
   location: string;
   email: string;
   github: string;
@@ -35,6 +38,19 @@ export const defaultProfile: ProfileEntry = {
   name: "Kibriya Amit",
   headline: "Full Stack Web Developer",
   bio: "Proficient in React.js, Next.js and Node.js, I build scalable, high-performance applications. Expertise in MongoDB. I deliver innovative real-time systems and impactful solutions.",
+  professionalSummary:
+    "Full-stack web developer focused on React.js, Next.js, TypeScript, Node.js, Express, and MongoDB, with hands-on personal projects spanning marketplaces, EdTech booking systems, and dashboards.",
+  developmentInterests: [
+    "Full-Stack Web Applications",
+    "Next.js & React Architecture",
+    "REST APIs & MongoDB",
+    "AI-Powered Developer Workflows",
+  ],
+  careerInterests: [
+    "Junior Full-Stack Developer",
+    "Frontend / Next.js Developer",
+    "Freelance Web Application Projects",
+  ],
   location: "Kishoreganj, Dhaka, Bangladesh",
   email: "kibriyaamit17@gmail.com",
   github: "https://github.com/kibriya41",
@@ -362,6 +378,15 @@ export async function getProfileData(): Promise<ProfileEntry> {
       name: String(doc.name || defaultProfile.name),
       headline: String(doc.headline || defaultProfile.headline),
       bio: String(doc.bio || defaultProfile.bio),
+      professionalSummary: String(
+        doc.professionalSummary || defaultProfile.professionalSummary
+      ),
+      developmentInterests: Array.isArray(doc.developmentInterests)
+        ? doc.developmentInterests.map(String)
+        : defaultProfile.developmentInterests,
+      careerInterests: Array.isArray(doc.careerInterests)
+        ? doc.careerInterests.map(String)
+        : defaultProfile.careerInterests,
       location: String(doc.location || defaultProfile.location),
       email: String(doc.email || defaultProfile.email),
       github: String(doc.github || defaultProfile.github),
@@ -411,4 +436,167 @@ export async function getContactMessages(): Promise<ContactMessageEntry[]> {
     console.error("Failed to fetch contact messages:", error);
     return [];
   }
+}
+
+
+export interface NormalizedSkill {
+  name: string;
+  category: TechCategory;
+  relatedProjects: string[];
+}
+
+export const DEFAULT_SKILLS: { name: string; category: TechCategory }[] = [
+  { name: "TypeScript", category: "Frontend" },
+  { name: "JavaScript", category: "Frontend" },
+  { name: "HTML5", category: "Frontend" },
+  { name: "CSS3", category: "Frontend" },
+  { name: "React", category: "Frontend" },
+  { name: "Next.js", category: "Frontend" },
+  { name: "Tailwind CSS", category: "Frontend" },
+  { name: "Node.js", category: "Backend/DB" },
+  { name: "Express", category: "Backend/DB" },
+  { name: "MongoDB", category: "Backend/DB" },
+  { name: "Git", category: "Tools" },
+  { name: "GitHub", category: "Tools" },
+  { name: "Antigravity", category: "AI & Prompts" },
+  { name: "Claude Code Terminal", category: "AI & Prompts" },
+  { name: "Cursor", category: "AI & Prompts" },
+  { name: "Codex", category: "AI & Prompts" },
+  { name: "Kimi", category: "AI & Prompts" },
+  { name: "ChatGPT", category: "AI & Prompts" },
+  { name: "Gemini", category: "AI & Prompts" },
+];
+
+export async function getTechnologiesData(category?: TechCategory): Promise<NormalizedSkill[]> {
+  const [customTechs, allProjects] = await Promise.all([
+    getCustomTechnologies(),
+    getMergedProjects(),
+  ]);
+
+  const baseList =
+    customTechs.length > 0
+      ? customTechs.map((t) => ({ name: t.name, category: t.category }))
+      : DEFAULT_SKILLS;
+
+  const filtered = category ? baseList.filter((t) => t.category === category) : baseList;
+
+  return filtered.map((tech) => {
+    const lower = tech.name.toLowerCase();
+    const relatedProjects = allProjects
+      .filter((p) =>
+        p.tags.some(
+          (tag) =>
+            tag.toLowerCase() === lower ||
+            tag.toLowerCase().includes(lower) ||
+            lower.includes(tag.toLowerCase().replace(/\.js$/i, ""))
+        )
+      )
+      .map((p) => p.shortTitle);
+
+    return {
+      name: tech.name,
+      category: tech.category,
+      relatedProjects,
+    };
+  });
+}
+
+export async function getProjectDetailsByQuery(queryOrSlug: string): Promise<StoredProject | null> {
+  const q = queryOrSlug.trim().toLowerCase();
+  if (!q) return null;
+
+  const all = await getMergedProjects();
+  const exact = all.find(
+    (p) => p.slug.toLowerCase() === q || p.shortTitle.toLowerCase() === q
+  );
+  if (exact) return exact;
+
+  return (
+    all.find(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.shortTitle.toLowerCase().includes(q) ||
+        p.slug.toLowerCase().includes(q)
+    ) || null
+  );
+}
+
+export interface JobMatchResult {
+  matchedSkills: NormalizedSkill[];
+  relevantProjects: {
+    shortTitle: string;
+    title: string;
+    category: string;
+    matchedTags: string[];
+    detailPath: string;
+    github: string;
+    live: string;
+  }[];
+  unverifiedKeywords: string[];
+  note: string;
+}
+
+export async function matchProjectsToRequirements(
+  requirementsText: string
+): Promise<JobMatchResult> {
+  const q = requirementsText.toLowerCase();
+  const [skills, allProjects] = await Promise.all([
+    getTechnologiesData(),
+    getMergedProjects(),
+  ]);
+
+  const matchedSkills = skills.filter((s) => q.includes(s.name.toLowerCase()));
+
+  const words = q
+    .replace(/[^a-z0-9.\s-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+
+  const scored = allProjects
+    .map((p) => {
+      const haystack = `${p.title} ${p.category} ${p.tagline} ${p.desc} ${p.tags.join(" ")}`.toLowerCase();
+      const matchedTags = p.tags.filter((t) => q.includes(t.toLowerCase()));
+      const wordHits = words.filter((w) => haystack.includes(w)).length;
+      return { project: p, score: matchedTags.length * 3 + wordHits, matchedTags };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 4);
+
+  const commonUnlistedTech = [
+    "python",
+    "django",
+    "flask",
+    "postgresql",
+    "mysql",
+    "docker",
+    "kubernetes",
+    "aws",
+    "graphql",
+    "java",
+    "spring",
+    "go",
+    "rust",
+    "angular",
+    "vue",
+  ];
+  const knownLower = new Set(skills.map((s) => s.name.toLowerCase()));
+  const unverifiedKeywords = commonUnlistedTech.filter(
+    (kw) => q.includes(kw) && !knownLower.has(kw)
+  );
+
+  return {
+    matchedSkills,
+    relevantProjects: scored.map(({ project: p, matchedTags }) => ({
+      shortTitle: p.shortTitle,
+      title: p.title,
+      category: p.category,
+      matchedTags,
+      detailPath: `/projects/${p.slug}`,
+      github: p.github,
+      live: p.live,
+    })),
+    unverifiedKeywords,
+    note: "All matches are grounded strictly in documented portfolio projects and skills. Years of professional employment or unlisted technologies cannot be verified.",
+  };
 }

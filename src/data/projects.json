@@ -5,7 +5,13 @@
     "shortTitle": "Gigly",
     "tagline": "Full-stack freelance marketplace connecting clients with skilled talent.",
     "category": "Full-Stack Web App",
-    "tags": ["Next.js", "JavaScript", "MongoDB", "Node.js", "Tailwind CSS"],
+    "tags": [
+      "Next.js",
+      "JavaScript",
+      "MongoDB",
+      "Node.js",
+      "Tailwind CSS"
+    ],
     "desc": "A full-stack freelance marketplace connecting clients with skilled professionals. Features task browsing, freelancer profiles, secure proposals, verified payments, and a seamless hiring experience — fast, secure, and hassle-free.",
     "overview": "Gigly is built as an end-to-end freelance marketplace designed to streamline how clients post tasks and hire specialists. From browsing categorized gigs and reviewing freelancer portfolios to submitting proposals and handling verified transactions, the platform focuses on clarity, speed, and reliable full-stack data flow.",
     "highlights": [
@@ -31,13 +37,38 @@
       }
     ],
     "techDetails": [
-      { "name": "Next.js", "role": "App routing, server/client rendering, and marketplace pages" },
-      { "name": "Node.js & MongoDB", "role": "Backend APIs and persistent storage for users, tasks, and proposals" },
-      { "name": "Tailwind CSS", "role": "Responsive utility-first styling and dashboard layouts" }
+      {
+        "name": "Next.js",
+        "role": "App routing, server/client rendering, and marketplace pages"
+      },
+      {
+        "name": "Node.js & MongoDB",
+        "role": "Backend APIs and persistent storage for users, tasks, and proposals"
+      },
+      {
+        "name": "Tailwind CSS",
+        "role": "Responsive utility-first styling and dashboard layouts"
+      }
     ],
     "image": "/gigly.png",
     "github": "https://github.com/KIBRIYAamit/gigly",
-    "live": "https://gigly-gamma.vercel.app/"
+    "live": "https://gigly-gamma.vercel.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive full-stack web app solution: Full-stack freelance marketplace connecting clients with skilled talent.",
+    "solution": "Gigly is built as an end-to-end freelance marketplace designed to streamline how clients post tasks and hire specialists. From browsing categorized gigs and reviewing freelancer portfolios to submitting proposals and handling verified transactions, the platform focuses on clarity, speed, and reliable full-stack data flow.",
+    "architecture": {
+      "description": "Built with Next.js, JavaScript, MongoDB, Node.js, Tailwind CSS using modular UI components and structured state/data flow.",
+      "components": [
+        "Next.js: App routing, server/client rendering, and marketplace pages",
+        "Node.js & MongoDB: Backend APIs and persistent storage for users, tasks, and proposals",
+        "Tailwind CSS: Responsive utility-first styling and dashboard layouts"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using Next.js",
+      "Built Task & Talent Discovery — Browse open tasks and explore detailed freelancer profiles with clear service scopes.",
+      "Built Proposal & Hiring Workflow — Structured proposal submission and client selection flow for smooth project kickoffs."
+    ]
   },
   {
     "slug": "digitools-design-system",
@@ -45,7 +76,11 @@
     "shortTitle": "DigiTools",
     "tagline": "Reusable component library and interactive UI/UX showcase.",
     "category": "Frontend & UI/UX",
-    "tags": ["React.js", "Tailwind CSS", "Hero Ui"],
+    "tags": [
+      "React.js",
+      "Tailwind CSS",
+      "Hero Ui"
+    ],
     "desc": "A premium design system showcase displaying reusable components, interactive dashboards, mobile responsive layouts, and modern UI tokens for high-performance web applications.",
     "overview": "DigiTools serves as a cohesive design system and component showcase built with React, Tailwind CSS, and Hero UI. It demonstrates consistent spacing, visual hierarchy, interactive dashboard patterns, and responsive behavior across screen sizes.",
     "highlights": [
@@ -71,13 +106,38 @@
       }
     ],
     "techDetails": [
-      { "name": "React.js", "role": "Composable UI architecture and interactive state management" },
-      { "name": "Hero UI", "role": "Accessible, polished interactive component primitives" },
-      { "name": "Tailwind CSS", "role": "Design tokens, responsive grids, and utility styling" }
+      {
+        "name": "React.js",
+        "role": "Composable UI architecture and interactive state management"
+      },
+      {
+        "name": "Hero UI",
+        "role": "Accessible, polished interactive component primitives"
+      },
+      {
+        "name": "Tailwind CSS",
+        "role": "Design tokens, responsive grids, and utility styling"
+      }
     ],
     "image": "/digitools.jpg",
     "github": "https://github.com/kibriya41/Assignment-6",
-    "live": "https://digi-tools-41.netlify.app/"
+    "live": "https://digi-tools-41.netlify.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive frontend & ui/ux solution: Reusable component library and interactive UI/UX showcase.",
+    "solution": "DigiTools serves as a cohesive design system and component showcase built with React, Tailwind CSS, and Hero UI. It demonstrates consistent spacing, visual hierarchy, interactive dashboard patterns, and responsive behavior across screen sizes.",
+    "architecture": {
+      "description": "Built with React.js, Tailwind CSS, Hero Ui using modular UI components and structured state/data flow.",
+      "components": [
+        "React.js: Composable UI architecture and interactive state management",
+        "Hero UI: Accessible, polished interactive component primitives",
+        "Tailwind CSS: Design tokens, responsive grids, and utility styling"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using React.js",
+      "Built Reusable Component System — Modular cards, controls, and dashboard blocks built for rapid product assembly.",
+      "Built Consistent Design Tokens — Unified color contrast, typography scale, and elevation across every view."
+    ]
   },
   {
     "slug": "tutorflux-edtech-platform",
@@ -85,7 +145,13 @@
     "shortTitle": "TutorFlux",
     "tagline": "Smart conflict-free tutor booking and session management platform.",
     "category": "Full-Stack EdTech",
-    "tags": ["Next.js", "Tailwind CSS", "MongoDB", "Node.js", "Express"],
+    "tags": [
+      "Next.js",
+      "Tailwind CSS",
+      "MongoDB",
+      "Node.js",
+      "Express"
+    ],
     "desc": "A full-stack EdTech platform connecting students with verified expert tutors. Features smart conflict-free booking, tutor profiles, session management dashboard, digital tokens, and personalized learning experiences.",
     "overview": "TutorFlux bridges students and verified tutors with an intuitive scheduling and learning management system. Built on Next.js, Express, Node.js, and MongoDB, it enforces conflict-free booking slots, manages digital learning tokens, and provides dedicated dashboards for tracking upcoming sessions.",
     "highlights": [
@@ -111,14 +177,43 @@
       }
     ],
     "techDetails": [
-      { "name": "Next.js", "role": "Frontend views, routing, and dynamic booking flows" },
-      { "name": "Express & Node.js", "role": "REST API layer and booking conflict validation logic" },
-      { "name": "MongoDB", "role": "Storage for tutor profiles, schedules, tokens, and bookings" },
-      { "name": "Tailwind CSS", "role": "Clean EdTech interface and responsive dashboards" }
+      {
+        "name": "Next.js",
+        "role": "Frontend views, routing, and dynamic booking flows"
+      },
+      {
+        "name": "Express & Node.js",
+        "role": "REST API layer and booking conflict validation logic"
+      },
+      {
+        "name": "MongoDB",
+        "role": "Storage for tutor profiles, schedules, tokens, and bookings"
+      },
+      {
+        "name": "Tailwind CSS",
+        "role": "Clean EdTech interface and responsive dashboards"
+      }
     ],
     "image": "/tutorflux-1.png",
     "github": "https://github.com/kibriya41/TutorFlux",
-    "live": "https://tutor-flux-one.vercel.app/"
+    "live": "https://tutor-flux-one.vercel.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive full-stack edtech solution: Smart conflict-free tutor booking and session management platform.",
+    "solution": "TutorFlux bridges students and verified tutors with an intuitive scheduling and learning management system. Built on Next.js, Express, Node.js, and MongoDB, it enforces conflict-free booking slots, manages digital learning tokens, and provides dedicated dashboards for tracking upcoming sessions.",
+    "architecture": {
+      "description": "Built with Next.js, Tailwind CSS, MongoDB, Node.js, Express using modular UI components and structured state/data flow.",
+      "components": [
+        "Next.js: Frontend views, routing, and dynamic booking flows",
+        "Express & Node.js: REST API layer and booking conflict validation logic",
+        "MongoDB: Storage for tutor profiles, schedules, tokens, and bookings",
+        "Tailwind CSS: Clean EdTech interface and responsive dashboards"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using Next.js",
+      "Built Conflict-Free Scheduling — Smart availability validation prevents overlapping tutor bookings in real time.",
+      "Built Verified Tutor Profiles — Detailed tutor bios, subject specialties, and transparent session availability."
+    ]
   },
   {
     "slug": "tile-aesthetic-marketplace",
@@ -126,7 +221,12 @@
     "shortTitle": "Tile Aesthetic",
     "tagline": "Curated e-commerce gallery and marketplace for interior tile design.",
     "category": "Full-Stack E-Commerce",
-    "tags": ["Next.js", "Node.js", "Express", "Better Auth"],
+    "tags": [
+      "Next.js",
+      "Node.js",
+      "Express",
+      "Better Auth"
+    ],
     "desc": "An e-commerce marketplace and inspiration gallery for premium tiles and interior design. Features visual search, curated collections, and detailed product showcase cards.",
     "overview": "Tile Aesthetic combines an interior design lookbook with an e-commerce product catalog. Users can browse curated tile collections, inspect detailed material specifications, authenticate securely via Better Auth, and explore styles tailored to modern architectural spaces.",
     "highlights": [
@@ -152,13 +252,38 @@
       }
     ],
     "techDetails": [
-      { "name": "Next.js", "role": "Catalog pages, gallery rendering, and storefront navigation" },
-      { "name": "Node.js & Express", "role": "Backend service endpoints for products and collections" },
-      { "name": "Better Auth", "role": "Authentication and protected user account workflows" }
+      {
+        "name": "Next.js",
+        "role": "Catalog pages, gallery rendering, and storefront navigation"
+      },
+      {
+        "name": "Node.js & Express",
+        "role": "Backend service endpoints for products and collections"
+      },
+      {
+        "name": "Better Auth",
+        "role": "Authentication and protected user account workflows"
+      }
     ],
     "image": "/tileaesthetic.jpg",
     "github": "https://github.com/kibriya41/assignment-8-tiles",
-    "live": "https://tiles-tu4d.onrender.com"
+    "live": "https://tiles-tu4d.onrender.com",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive full-stack e-commerce solution: Curated e-commerce gallery and marketplace for interior tile design.",
+    "solution": "Tile Aesthetic combines an interior design lookbook with an e-commerce product catalog. Users can browse curated tile collections, inspect detailed material specifications, authenticate securely via Better Auth, and explore styles tailored to modern architectural spaces.",
+    "architecture": {
+      "description": "Built with Next.js, Node.js, Express, Better Auth using modular UI components and structured state/data flow.",
+      "components": [
+        "Next.js: Catalog pages, gallery rendering, and storefront navigation",
+        "Node.js & Express: Backend service endpoints for products and collections",
+        "Better Auth: Authentication and protected user account workflows"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using Next.js",
+      "Built Curated Design Collections — Organized inspiration galleries showcasing tiles across varied interior styles.",
+      "Built Visual Discovery — Intuitive filtering and visual browsing to match textures, finishes, and spaces."
+    ]
   },
   {
     "slug": "keenkeeper-friendship-analytics",
@@ -166,7 +291,11 @@
     "shortTitle": "KeenKeeper",
     "tagline": "Personal relationship tracker with touchpoint analytics and reminders.",
     "category": "Web Application",
-    "tags": ["React.js", "Tailwind CSS", "Daisy Ui"],
+    "tags": [
+      "React.js",
+      "Tailwind CSS",
+      "Daisy Ui"
+    ],
     "desc": "A personal relationship management platform featuring friendship analytics, touchpoint tracking timeline charts, interaction patterns, and intelligent contact reminders.",
     "overview": "KeenKeeper helps users stay intentional about their personal connections. By logging check-ins and visualizing interaction frequency over time, it turns relationship upkeep into clear timeline charts and gentle contact reminders.",
     "highlights": [
@@ -192,12 +321,33 @@
       }
     ],
     "techDetails": [
-      { "name": "React.js", "role": "Interactive analytics state, timelines, and contact management" },
-      { "name": "Tailwind CSS & DaisyUI", "role": "Component styling, theming, and responsive cards" }
+      {
+        "name": "React.js",
+        "role": "Interactive analytics state, timelines, and contact management"
+      },
+      {
+        "name": "Tailwind CSS & DaisyUI",
+        "role": "Component styling, theming, and responsive cards"
+      }
     ],
     "image": "/keenkeeper.jpg",
     "github": "https://github.com/kibriya41/keen-keeper",
-    "live": "https://keen-keeper.onrender.com"
+    "live": "https://keen-keeper.onrender.com",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive web application solution: Personal relationship tracker with touchpoint analytics and reminders.",
+    "solution": "KeenKeeper helps users stay intentional about their personal connections. By logging check-ins and visualizing interaction frequency over time, it turns relationship upkeep into clear timeline charts and gentle contact reminders.",
+    "architecture": {
+      "description": "Built with React.js, Tailwind CSS, Daisy Ui using modular UI components and structured state/data flow.",
+      "components": [
+        "React.js: Interactive analytics state, timelines, and contact management",
+        "Tailwind CSS & DaisyUI: Component styling, theming, and responsive cards"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using React.js",
+      "Built Friendship Analytics — Visual breakdown of interaction patterns and connection consistency over time.",
+      "Built Touchpoint Timelines — Chronological tracking of catch-ups, milestones, and shared moments."
+    ]
   },
   {
     "slug": "knowledge-vault-second-brain",
@@ -205,7 +355,11 @@
     "shortTitle": "Knowledge Vault",
     "tagline": "Personal knowledge base for structured notes, links, and reflection.",
     "category": "Productivity UI",
-    "tags": ["HTML5", "Tailwind CSS", "Daisy Ui"],
+    "tags": [
+      "HTML5",
+      "Tailwind CSS",
+      "Daisy Ui"
+    ],
     "desc": "A personal knowledge management system for storing notes, links, and learning summaries. Features structured thinking tools, semantic search, automatic concept connections, and reflection prompts.",
     "overview": "Knowledge Vault is a second-brain interface designed to organize scattered bookmarks, study notes, and ideas into a structured thinking workspace. It emphasizes clean readability, concept grouping, and calm visual hierarchy.",
     "highlights": [
@@ -226,12 +380,33 @@
       }
     ],
     "techDetails": [
-      { "name": "HTML5", "role": "Semantic document structure and accessible content sections" },
-      { "name": "Tailwind CSS & DaisyUI", "role": "Clean card hierarchy and responsive layout utilities" }
+      {
+        "name": "HTML5",
+        "role": "Semantic document structure and accessible content sections"
+      },
+      {
+        "name": "Tailwind CSS & DaisyUI",
+        "role": "Clean card hierarchy and responsive layout utilities"
+      }
     ],
     "image": "/knowledge-vault.png",
     "github": "https://github.com/kibriya41/Assignment-1",
-    "live": "https://polite-beijinho-83ec17.netlify.app/"
+    "live": "https://polite-beijinho-83ec17.netlify.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive productivity ui solution: Personal knowledge base for structured notes, links, and reflection.",
+    "solution": "Knowledge Vault is a second-brain interface designed to organize scattered bookmarks, study notes, and ideas into a structured thinking workspace. It emphasizes clean readability, concept grouping, and calm visual hierarchy.",
+    "architecture": {
+      "description": "Built with HTML5, Tailwind CSS, Daisy Ui using modular UI components and structured state/data flow.",
+      "components": [
+        "HTML5: Semantic document structure and accessible content sections",
+        "Tailwind CSS & DaisyUI: Clean card hierarchy and responsive layout utilities"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using HTML5",
+      "Built Structured Thinking Layout — Dedicated sections for notes, curated links, and distilled learning summaries.",
+      "Built Concept Connections — Visual grouping of related topics to make revisiting ideas effortless."
+    ]
   },
   {
     "slug": "english-easy-language-platform",
@@ -239,7 +414,11 @@
     "shortTitle": "English Easy",
     "tagline": "Lesson-based vocabulary builder with audio pronunciation and search.",
     "category": "Interactive EdTech",
-    "tags": ["HTML5", "JS", "Tailwind CSS"],
+    "tags": [
+      "HTML5",
+      "JS",
+      "Tailwind CSS"
+    ],
     "desc": "An interactive English learning platform with lesson-based vocabulary modules, pronunciation guides with audio playback, search & explore functionality, and progress tracking to build language skills.",
     "overview": "English Easy makes vocabulary practice approachable through bite-sized lessons, instant word search, and built-in audio pronunciation playback. Built with vanilla JavaScript and Tailwind CSS, it prioritizes fast feedback and clear study flows.",
     "highlights": [
@@ -260,12 +439,33 @@
       }
     ],
     "techDetails": [
-      { "name": "JavaScript", "role": "Dynamic lesson fetching, search filtering, and audio playback" },
-      { "name": "HTML5 & Tailwind CSS", "role": "Responsive lesson cards and study-focused UI" }
+      {
+        "name": "JavaScript",
+        "role": "Dynamic lesson fetching, search filtering, and audio playback"
+      },
+      {
+        "name": "HTML5 & Tailwind CSS",
+        "role": "Responsive lesson cards and study-focused UI"
+      }
     ],
     "image": "/english-easy.png",
     "github": "https://github.com/kibriya41/english-janala-code-2",
-    "live": "https://cosmic-taiyaki-502d17.netlify.app/"
+    "live": "https://cosmic-taiyaki-502d17.netlify.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive interactive edtech solution: Lesson-based vocabulary builder with audio pronunciation and search.",
+    "solution": "English Easy makes vocabulary practice approachable through bite-sized lessons, instant word search, and built-in audio pronunciation playback. Built with vanilla JavaScript and Tailwind CSS, it prioritizes fast feedback and clear study flows.",
+    "architecture": {
+      "description": "Built with HTML5, JS, Tailwind CSS using modular UI components and structured state/data flow.",
+      "components": [
+        "JavaScript: Dynamic lesson fetching, search filtering, and audio playback",
+        "HTML5 & Tailwind CSS: Responsive lesson cards and study-focused UI"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using HTML5",
+      "Built Lesson-Based Modules — Organized vocabulary sets grouped by topic and difficulty level.",
+      "Built Audio Pronunciation — One-click spoken pronunciation guides to reinforce listening and speaking."
+    ]
   },
   {
     "slug": "payoo-mobile-financial-services",
@@ -273,7 +473,10 @@
     "shortTitle": "Payoo",
     "tagline": "Mobile-first digital wallet for transfers, cashout, and bill payments.",
     "category": "Fintech Web App",
-    "tags": ["HTML5", "JS"],
+    "tags": [
+      "HTML5",
+      "JS"
+    ],
     "desc": "A sleek mobile-first fintech application offering secure digital payments, cashout, money transfers, bill payments, bonus rewards, and real-time transaction history with a seamless user experience.",
     "overview": "Payoo models a modern mobile financial service (MFS) wallet experience right in the browser. Users can simulate account login, add money, cash out, transfer funds, pay utility bills, claim bonus coupons, and inspect live-updated transaction logs.",
     "highlights": [
@@ -294,12 +497,33 @@
       }
     ],
     "techDetails": [
-      { "name": "JavaScript", "role": "Balance validation, transaction state, and DOM updates" },
-      { "name": "HTML5", "role": "Mobile-first wallet screens and form controls" }
+      {
+        "name": "JavaScript",
+        "role": "Balance validation, transaction state, and DOM updates"
+      },
+      {
+        "name": "HTML5",
+        "role": "Mobile-first wallet screens and form controls"
+      }
     ],
     "image": "/payoo.png",
     "github": "https://github.com/kibriya41/payoo-project",
-    "live": "https://vocal-syrniki-51a74f.netlify.app/"
+    "live": "https://vocal-syrniki-51a74f.netlify.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive fintech web app solution: Mobile-first digital wallet for transfers, cashout, and bill payments.",
+    "solution": "Payoo models a modern mobile financial service (MFS) wallet experience right in the browser. Users can simulate account login, add money, cash out, transfer funds, pay utility bills, claim bonus coupons, and inspect live-updated transaction logs.",
+    "architecture": {
+      "description": "Built with HTML5, JS using modular UI components and structured state/data flow.",
+      "components": [
+        "JavaScript: Balance validation, transaction state, and DOM updates",
+        "HTML5: Mobile-first wallet screens and form controls"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using HTML5",
+      "Built Core Wallet Operations — Add money, cashout, send money, and pay bills with instant balance updates.",
+      "Built Real-Time Transaction History — Every financial action records a timestamped entry in the activity log."
+    ]
   },
   {
     "slug": "github-issue-tracker",
@@ -307,7 +531,11 @@
     "shortTitle": "Issue Tracker",
     "tagline": "Developer-centric issue board with priority, status filtering, and auth.",
     "category": "Developer Tool",
-    "tags": ["JavaScript", "Tailwind CSS", "Daisy Ui"],
+    "tags": [
+      "JavaScript",
+      "Tailwind CSS",
+      "Daisy Ui"
+    ],
     "desc": "A full-featured issue tracking system inspired by GitHub Issues. Supports creating, filtering, and managing issues by priority and status with authentication, team collaboration, and real-time updates.",
     "overview": "Inspired by GitHub Issues, this project management tool lets teams track bugs and tasks in a focused interface. It supports sign-in flow, status and priority filtering, detailed issue modals, and dynamic issue counts.",
     "highlights": [
@@ -328,12 +556,33 @@
       }
     ],
     "techDetails": [
-      { "name": "JavaScript", "role": "Issue CRUD/filtering logic, search, and authentication state" },
-      { "name": "Tailwind CSS & DaisyUI", "role": "Status badges, modals, and responsive issue grid" }
+      {
+        "name": "JavaScript",
+        "role": "Issue CRUD/filtering logic, search, and authentication state"
+      },
+      {
+        "name": "Tailwind CSS & DaisyUI",
+        "role": "Status badges, modals, and responsive issue grid"
+      }
     ],
     "image": "/issue-tracker.png",
     "github": "https://github.com/kibriya41/Assignment__5",
-    "live": "https://teal-bienenstitch-04af8d.netlify.app/"
+    "live": "https://teal-bienenstitch-04af8d.netlify.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive developer tool solution: Developer-centric issue board with priority, status filtering, and auth.",
+    "solution": "Inspired by GitHub Issues, this project management tool lets teams track bugs and tasks in a focused interface. It supports sign-in flow, status and priority filtering, detailed issue modals, and dynamic issue counts.",
+    "architecture": {
+      "description": "Built with JavaScript, Tailwind CSS, Daisy Ui using modular UI components and structured state/data flow.",
+      "components": [
+        "JavaScript: Issue CRUD/filtering logic, search, and authentication state",
+        "Tailwind CSS & DaisyUI: Status badges, modals, and responsive issue grid"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using JavaScript",
+      "Built Status & Priority Filtering — Filter open and closed issues quickly by priority level and category tags.",
+      "Built Authentication Flow — Gated workspace access separating sign-in from the active issue board."
+    ]
   },
   {
     "slug": "job-application-tracker",
@@ -341,7 +590,11 @@
     "shortTitle": "Job Tracker",
     "tagline": "Organized career dashboard to monitor interviews, offers, and rejections.",
     "category": "Productivity Dashboard",
-    "tags": ["JavaScript", "Tailwind CSS", "Daisy Ui"],
+    "tags": [
+      "JavaScript",
+      "Tailwind CSS",
+      "Daisy Ui"
+    ],
     "desc": "A career management dashboard to track job applications, filter by status (interview, rejected, applied), monitor statistics, and stay organized throughout the job search process.",
     "overview": "Job Application Tracker gives job seekers a single dashboard to monitor every application stage. Real-time summary counters update as applications move between Applied, Interview, and Rejected states.",
     "highlights": [
@@ -362,12 +615,33 @@
       }
     ],
     "techDetails": [
-      { "name": "JavaScript", "role": "Pipeline state transitions, tab filtering, and stat counters" },
-      { "name": "Tailwind CSS & DaisyUI", "role": "Dashboard cards, status pills, and responsive grid" }
+      {
+        "name": "JavaScript",
+        "role": "Pipeline state transitions, tab filtering, and stat counters"
+      },
+      {
+        "name": "Tailwind CSS & DaisyUI",
+        "role": "Dashboard cards, status pills, and responsive grid"
+      }
     ],
     "image": "/job-tracker.png",
     "github": "https://github.com/kibriya41/-Assignment4-2",
-    "live": "https://thunderous-duckanoo-90c199.netlify.app/"
+    "live": "https://thunderous-duckanoo-90c199.netlify.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive productivity dashboard solution: Organized career dashboard to monitor interviews, offers, and rejections.",
+    "solution": "Job Application Tracker gives job seekers a single dashboard to monitor every application stage. Real-time summary counters update as applications move between Applied, Interview, and Rejected states.",
+    "architecture": {
+      "description": "Built with JavaScript, Tailwind CSS, Daisy Ui using modular UI components and structured state/data flow.",
+      "components": [
+        "JavaScript: Pipeline state transitions, tab filtering, and stat counters",
+        "Tailwind CSS & DaisyUI: Dashboard cards, status pills, and responsive grid"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using JavaScript",
+      "Built Live Pipeline Statistics — Automatic counters for total applications, interviews scheduled, and rejections.",
+      "Built Status-Based Tabs — Switch smoothly between all roles, active interviews, and archived outcomes."
+    ]
   },
   {
     "slug": "birthday-celebration-platform",
@@ -375,7 +649,10 @@
     "shortTitle": "Birthday Wish",
     "tagline": "Interactive greeting experience with confetti physics and candle lighting.",
     "category": "Interactive Experience",
-    "tags": ["Tailwind CSS", "CSS Animations"],
+    "tags": [
+      "Tailwind CSS",
+      "CSS Animations"
+    ],
     "desc": "An interactive, personalized birthday greeting card platform featuring dynamic candle lighting, colorful confetti physics, custom greetings, and immersive celebratory sound effects.",
     "overview": "Birthday Celebration turns a simple greeting into a memorable interactive moment. Built with expressive CSS animations and Tailwind CSS, it invites recipients to light candles, trigger confetti bursts, and enjoy synchronized celebratory audio.",
     "highlights": [
@@ -396,11 +673,32 @@
       }
     ],
     "techDetails": [
-      { "name": "CSS Animations", "role": "Custom keyframes for candle glow, transitions, and celebration motion" },
-      { "name": "Tailwind CSS", "role": "Responsive card layout, typography, and festive color accents" }
+      {
+        "name": "CSS Animations",
+        "role": "Custom keyframes for candle glow, transitions, and celebration motion"
+      },
+      {
+        "name": "Tailwind CSS",
+        "role": "Responsive card layout, typography, and festive color accents"
+      }
     ],
     "image": "/birthday.png",
     "github": "https://github.com/kibriya41/birthday-wish",
-    "live": "https://birthday-wish-by-amit.netlify.app/"
+    "live": "https://birthday-wish-by-amit.netlify.app/",
+    "status": "Completed",
+    "problem": "Users needed a focused, responsive interactive experience solution: Interactive greeting experience with confetti physics and candle lighting.",
+    "solution": "Birthday Celebration turns a simple greeting into a memorable interactive moment. Built with expressive CSS animations and Tailwind CSS, it invites recipients to light candles, trigger confetti bursts, and enjoy synchronized celebratory audio.",
+    "architecture": {
+      "description": "Built with Tailwind CSS, CSS Animations using modular UI components and structured state/data flow.",
+      "components": [
+        "CSS Animations: Custom keyframes for candle glow, transitions, and celebration motion",
+        "Tailwind CSS: Responsive card layout, typography, and festive color accents"
+      ]
+    },
+    "myContribution": [
+      "Designed and implemented the responsive UI using Tailwind CSS",
+      "Built Confetti & Motion Effects — Layered celebratory animations and particle bursts for an engaging reveal.",
+      "Built Interactive Candle Lighting — Playful interactive stages guiding the user through the birthday wish."
+    ]
   }
 ]

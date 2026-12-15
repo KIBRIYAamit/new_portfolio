@@ -22,9 +22,23 @@ export interface ProjectItem {
   github: string;
   githubBackend?: string;
   live: string;
+  problem?: string;
+  solution?: string;
+  status?: "Completed" | "In Development" | "Prototype" | "Archived";
+  architecture?: {
+    description: string;
+    components: string[];
+    dataFlow?: string;
+  };
+  technicalChallenges?: {
+    challenge: string;
+    solution: string;
+  }[];
+  myContribution?: string[];
+  learningOutcomes?: string[];
 }
 
-export const projects: ProjectItem[] = projectsData;
+export const projects: ProjectItem[] = projectsData as ProjectItem[];
 
 export function getProjectBySlug(slug: string): ProjectItem | undefined {
   return projects.find((project) => project.slug === slug);
