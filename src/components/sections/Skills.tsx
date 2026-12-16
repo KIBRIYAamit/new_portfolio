@@ -15,7 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { TechLogo } from "@/components/ui/TechLogo";
 import type { CustomTechnology } from "@/lib/portfolioData";
 
-type Category = "All Tech" | "Frontend" | "Backend/DB" | "Tools" | "AI & Prompts";
+type Category = "All Tech" | "Frontend" | "Backend" | "Database" | "Tools" | "AI & Prompts";
 
 // Custom SVG Icons for AI Tools & Services
 const CodexIcon = ({ className }: { className?: string; style?: React.CSSProperties }) => (
@@ -130,10 +130,11 @@ const skills: Skill[] = [
   { name: "React",        icon: FaReact,           color: "#61DAFB", category: "Frontend" },
   { name: "Next.js",      icon: RiNextjsFill,      color: "#ffffff", category: "Frontend" },
   { name: "Tailwind CSS", icon: RiTailwindCssFill, color: "#38BDF8", category: "Frontend" },
-  // Backend / DB
-  { name: "Node.js",  icon: FaNodeJs,  color: "#339933", category: "Backend/DB" },
-  { name: "Express",  icon: SiExpress, color: "#ffffff",  category: "Backend/DB" },
-  { name: "MongoDB",  icon: SiMongodb, color: "#47A248", category: "Backend/DB" },
+  // Backend
+  { name: "Node.js",  icon: FaNodeJs,  color: "#339933", category: "Backend" },
+  { name: "Express",  icon: SiExpress, color: "#ffffff",  category: "Backend" },
+  // Database
+  { name: "MongoDB",  icon: SiMongodb, color: "#47A248", category: "Database" },
   // Tools
   { name: "Git",    icon: FaGitAlt, color: "#F05032", category: "Tools" },
   { name: "GitHub", icon: FaGithub, color: "#ffffff",  category: "Tools" },
@@ -147,7 +148,7 @@ const skills: Skill[] = [
   { name: "Gemini",               icon: GeminiIcon,      color: "#4285F4", category: "AI & Prompts" },
 ];
 
-const categories: Category[] = ["All Tech", "Frontend", "Backend/DB", "Tools", "AI & Prompts"];
+const categories: Category[] = ["All Tech", "Frontend", "Backend", "Database", "Tools", "AI & Prompts"];
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const customIconMap: Record<string, any> = {

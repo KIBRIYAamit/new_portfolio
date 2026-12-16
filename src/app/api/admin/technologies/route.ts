@@ -12,7 +12,8 @@ const MAX_ICON_BYTES = 2 * 1024 * 1024; // 2 MB
 
 const ALLOWED_CATEGORIES: TechCategory[] = [
   "Frontend",
-  "Backend/DB",
+  "Backend",
+  "Database",
   "Tools",
   "AI & Prompts",
 ];

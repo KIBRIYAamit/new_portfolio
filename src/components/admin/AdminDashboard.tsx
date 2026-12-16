@@ -20,7 +20,8 @@ interface AdminDashboardProps {
 
 const TECH_CATEGORIES: TechCategory[] = [
   "Frontend",
-  "Backend/DB",
+  "Backend",
+  "Database",
   "Tools",
   "AI & Prompts",
 ];

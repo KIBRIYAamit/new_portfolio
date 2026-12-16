@@ -1,6 +1,41 @@
 import { projects as staticProjects, type ProjectItem } from "@/data/projects";
 
-export type TechCategory = "Frontend" | "Backend/DB" | "Tools" | "AI & Prompts";
+export type TechCategory =
+  | "Frontend"
+  | "Backend"
+  | "Database"
+  | "Tools"
+  | "AI & Prompts";
+
+const DATABASE_TECH_NAMES = new Set([
+  "mongodb",
+  "postgresql",
+  "postgres",
+  "mysql",
+  "sqlite",
+  "redis",
+  "prisma",
+  "supabase",
+  "firebase",
+  "mongoose",
+]);
+
+function normalizeTechCategory(rawCategory: unknown, name: string): TechCategory {
+  const cat = String(rawCategory || "").trim();
+  if (
+    cat === "Frontend" ||
+    cat === "Backend" ||
+    cat === "Database" ||
+    cat === "Tools" ||
+    cat === "AI & Prompts"
+  ) {
+    return cat;
+  }
+  if (cat === "Backend/DB") {
+    return DATABASE_TECH_NAMES.has(name.trim().toLowerCase()) ? "Database" : "Backend";
+  }
+  return "Frontend";
+}
 
 export interface CustomTechnology {
   id: string;
@@ -297,21 +332,24 @@ export async function getCustomTechnologies(): Promise<CustomTechnology[]> {
       .filter((doc) => typeof doc.order === "number")
       .sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
 
-    return [...unordered, ...ordered].map((doc) => ({
-      id: doc._id.toString(),
-      name: String(doc.name || ""),
-      category: (doc.category as TechCategory) || "Frontend",
-      color: String(doc.color || "#38BDF8"),
-      iconKey: String(doc.iconKey || "code"),
-      ...(typeof doc.iconUrl === "string" && doc.iconUrl.trim()
-        ? { iconUrl: doc.iconUrl.trim() }
-        : {}),
-      ...(typeof doc.mediaKey === "string" && doc.mediaKey.trim()
-        ? { mediaKey: doc.mediaKey.trim() }
-        : {}),
-      order: typeof doc.order === "number" ? doc.order : undefined,
-      createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : undefined,
-    }));
+    return [...unordered, ...ordered].map((doc) => {
+      const name = String(doc.name || "");
+      return {
+        id: doc._id.toString(),
+        name,
+        category: normalizeTechCategory(doc.category, name),
+        color: String(doc.color || "#38BDF8"),
+        iconKey: String(doc.iconKey || "code"),
+        ...(typeof doc.iconUrl === "string" && doc.iconUrl.trim()
+          ? { iconUrl: doc.iconUrl.trim() }
+          : {}),
+        ...(typeof doc.mediaKey === "string" && doc.mediaKey.trim()
+          ? { mediaKey: doc.mediaKey.trim() }
+          : {}),
+        order: typeof doc.order === "number" ? doc.order : undefined,
+        createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : undefined,
+      };
+    });
   } catch (error) {
     console.error("Failed to fetch custom technologies:", error);
     return [];
@@ -465,9 +503,9 @@ export const DEFAULT_SKILLS: { name: string; category: TechCategory }[] = [
   { name: "React", category: "Frontend" },
   { name: "Next.js", category: "Frontend" },
   { name: "Tailwind CSS", category: "Frontend" },
-  { name: "Node.js", category: "Backend/DB" },
-  { name: "Express", category: "Backend/DB" },
-  { name: "MongoDB", category: "Backend/DB" },
+  { name: "Node.js", category: "Backend" },
+  { name: "Express", category: "Backend" },
+  { name: "MongoDB", category: "Database" },
   { name: "Git", category: "Tools" },
   { name: "GitHub", category: "Tools" },
   { name: "Antigravity", category: "AI & Prompts" },

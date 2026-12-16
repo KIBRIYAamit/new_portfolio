@@ -287,7 +287,7 @@ export async function POST(request: Request) {
                 "Retrieve categorized technical skills with related projects from the portfolio knowledge base.",
               inputSchema: z.object({
                 category: z
-                  .enum(["Frontend", "Backend/DB", "Tools", "AI & Prompts"])
+                  .enum(["Frontend", "Backend", "Database", "Tools", "AI & Prompts"])
                   .optional(),
               }),
               execute: async ({ category }) => {
