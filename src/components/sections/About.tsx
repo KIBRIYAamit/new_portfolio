@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { motion, useInView } from "framer-motion";
-import gsap from "gsap";
 
 function Counter({ endValue, duration = 2 }: { endValue: number; duration?: number }) {
   const [count, setCount] = useState(0);
@@ -39,7 +38,7 @@ export function About() {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <section ref={containerRef} className="mt-section-gap flex flex-col items-center w-full reveal-section" id="about">
+    <section ref={containerRef} className="mt-section-gap scroll-mt-28 flex flex-col items-center w-full reveal-section" id="about">
       <h2 className="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">About Me</h2>
       <p className="font-label-md text-label-md text-on-surface-variant mb-stack-lg uppercase tracking-wider">My Introduction</p>
 
@@ -59,7 +58,7 @@ export function About() {
         {/* Bio text & interactive counters */}
         <div className="flex flex-col items-center md:items-start text-center md:text-left flex-grow">
           {/* Bento Stats counters */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-stack-sm mb-stack-lg w-full">
+          <div className="grid grid-cols-2 gap-4 mb-stack-lg w-full max-w-md">
             {/* Stat Box 1 */}
             <motion.div
               className="glass-card rounded-xl p-stack-md flex flex-col items-center justify-center border border-primary/10 hover:border-primary/40 cursor-pointer"
@@ -92,8 +91,8 @@ export function About() {
           </div>
 
           {/* Description biography bio */}
-          <p className="font-body-lg text-body-lg text-on-surface-variant mb-stack-lg max-w-2xl">
-            Proficient in React.js, Next.js and Node.js, I build scalable,  high-performance applications. Expertise in MongoDB. I deliver innovative real-time systems and impactful solutions.
+          <p className="font-body-lg text-body-lg text-on-surface-variant leading-relaxed mb-stack-lg max-w-2xl">
+            Proficient in React.js, Next.js and Node.js, I build scalable, high-performance applications. Expertise in MongoDB. I deliver innovative real-time systems and impactful solutions.
           </p>
           
           <a

@@ -149,7 +149,7 @@ export function Header({ darkMode, setDarkMode, activeSection }: HeaderProps) {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  className={`relative overflow-hidden flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-all text-xs md:text-sm font-semibold tracking-wide ${
+                  className={`relative overflow-hidden flex items-center gap-1.5 px-3.5 py-2 rounded-full transition-all text-xs md:text-sm font-semibold tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     isActive
                       ? "bg-primary/15 text-primary shadow-sm"
                       : "text-on-surface-variant hover:text-on-surface hover:bg-primary/5"

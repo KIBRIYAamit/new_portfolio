@@ -29,7 +29,7 @@ export function Footer() {
               <span className="material-symbols-outlined text-primary text-3xl group-hover:rotate-12 transition-transform duration-300">
                 terminal
               </span>
-              <span>DevPortfolio</span>
+              <span>Kibriya Amit</span>
             </a>
             <p className="text-on-surface-variant font-body-md max-w-sm leading-relaxed text-sm md:text-base">
               Crafting reliable, scalable, and visually stunning web applications. Committed to clean code, performance, and continuous learning.
@@ -94,6 +94,11 @@ export function Footer() {
                   <span className="material-symbols-outlined text-xs group-hover:translate-x-1 transition-transform">chevron_right</span> Timeline
                 </a>
               </li>
+              <li>
+                <a className="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 group" href="#certifications">
+                  <span className="material-symbols-outlined text-xs group-hover:translate-x-1 transition-transform">chevron_right</span> Certifications
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -109,7 +114,7 @@ export function Footer() {
               </a>
               <div className="flex items-center gap-2.5">
                 <span className="material-symbols-outlined text-tertiary text-base">location_on</span>
-                <span>kishoreganj, Dhaka, Bangladesh</span>
+                <span>Kishoreganj, Dhaka, Bangladesh</span>
               </div>
               <div className="pt-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full border border-primary/20">

@@ -195,7 +195,7 @@ export function Skills({
     active === "All Tech" ? allSkills : allSkills.filter((s) => s.category === active);
 
   return (
-    <section className="mt-section-gap flex flex-col items-center reveal-section" id="skills">
+    <section className="mt-section-gap scroll-mt-28 flex flex-col items-center reveal-section" id="skills">
       {/* Heading */}
       <div className="text-center mb-10">
         <h2 className="font-headline-lg text-headline-lg text-on-surface">Technologies</h2>
@@ -270,7 +270,7 @@ export function Skills({
                       />
                     )}
                   </div>
-                  <span className="font-label-sm text-on-surface-variant group-hover:text-primary transition-colors text-center w-24 leading-tight">
+                  <span className="font-label-sm text-on-surface-variant group-hover:text-primary transition-colors text-center w-24 sm:w-28 leading-tight">
                     {skill.name}
                   </span>
                 </motion.div>
@@ -285,7 +285,7 @@ export function Skills({
         <div className="absolute top-0 bottom-0 left-0 w-32 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
         <div className="absolute top-0 bottom-0 right-0 w-32 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
         <div className="flex w-max animate-marquee whitespace-nowrap gap-12 select-none hover:[animation-play-state:paused]">
-          {[...allSkills, ...allSkills, ...allSkills].map((skill, i) => {
+          {[...allSkills, ...allSkills].map((skill, i) => {
             const Icon = skill.icon;
             const customMatch = customTechnologies.find(
               (t) => t.name.toLowerCase() === skill.name.toLowerCase()

@@ -206,7 +206,7 @@ export function ProjectDetailView({
                 href={project.live}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-full font-label-md font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+                className="inline-flex items-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-full font-label-md font-semibold hover:bg-primary/90 transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span className="material-symbols-outlined text-[18px]">open_in_new</span>
                 Live Demo
@@ -215,7 +215,7 @@ export function ProjectDetailView({
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-violet-500/35 bg-violet-500/10 hover:bg-violet-500/20 text-on-surface hover:text-violet-600 dark:hover:text-violet-300 px-6 py-3 rounded-full font-label-md font-semibold transition-all"
+                className="inline-flex items-center gap-2 border border-violet-500/35 bg-violet-500/10 hover:bg-violet-500/20 text-on-surface hover:text-violet-600 dark:hover:text-violet-300 px-6 py-3 rounded-full font-label-md font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span className="material-symbols-outlined text-[18px]">code</span>
                 {project.githubBackend ? "Frontend Repo" : "View Source"}

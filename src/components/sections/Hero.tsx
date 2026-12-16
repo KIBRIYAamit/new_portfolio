@@ -9,12 +9,13 @@ import gsap from "gsap";
 
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 
+const ROLES = ["Full Stack Developer", "Web Designer", "Problem Solver"];
+
 export function Hero() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const profileContainerRef = useRef<HTMLDivElement | null>(null);
   const contactBtnRef = useMagneticEffect(0.3) as React.RefObject<HTMLAnchorElement | null>;
 
-  const roles = ["Full Stack Developer", "Web Designer", "Problem Solver"];
   const [roleIndex, setRoleIndex] = useState(0);
   const [isRoleTransitioning, setIsRoleTransitioning] = useState(false);
 
@@ -23,7 +24,7 @@ export function Hero() {
     const interval = setInterval(() => {
       setIsRoleTransitioning(true);
       setTimeout(() => {
-        setRoleIndex((prev) => (prev + 1) % roles.length);
+        setRoleIndex((prev) => (prev + 1) % ROLES.length);
         setIsRoleTransitioning(false);
       }, 500);
     }, 3500);
@@ -82,7 +83,7 @@ export function Hero() {
   return (
     <section
       ref={sectionRef}
-      className="flex flex-col md:flex-row items-center justify-between gap-stack-lg min-h-[85vh] bg-radial-gradient rounded-3xl p-8 md:p-12 relative overflow-hidden reveal-section"
+      className="scroll-mt-28 flex flex-col md:flex-row items-center justify-between gap-stack-lg min-h-[85vh] bg-radial-gradient rounded-3xl p-8 md:p-12 relative overflow-hidden reveal-section"
       id="home"
     >
       {/* Premium Floating Particles / Aurora Blobs */}
@@ -127,7 +128,7 @@ export function Hero() {
 
       {/* Hero content details */}
       <div className="flex-1 flex flex-col items-start gap-stack-md z-10 relative">
-        <p className="font-label-md text-primary tracking-widest uppercase">Hey, I'm</p>
+        <p className="font-label-md text-primary tracking-widest uppercase">Hey, I&apos;m</p>
 
         {/* Dynamic Name Reveal Animation */}
         <h1 className="font-headline-xl text-4xl md:text-6xl text-on-surface font-bold flex flex-wrap items-center">
@@ -159,7 +160,7 @@ export function Hero() {
                 : "opacity-100 translate-y-0"
             } text-primary font-semibold`}
           >
-            {roles[roleIndex]}
+            {ROLES[roleIndex]}
           </span>
         </h2>
 
@@ -358,24 +359,13 @@ export function Hero() {
             priority
           />
 
-          {/* Orbit glass bento items */}
-          {/* Card 1: Problems Solved */}
-          <div className="orbit-item absolute top-[-30px] right-[-20px] glass-card flex items-center gap-3 py-2 px-4 rounded-xl border border-primary/20 hover:scale-105 transition-all">
-           
-          </div>
-
-          {/* Card 2: Finished Projects */}
-          <div className="orbit-item absolute bottom-[30px] left-[-60px] glass-card flex items-center gap-3 py-2 px-4 rounded-xl border border-secondary/20 hover:scale-105 transition-all">
+          {/* Orbit glass bento item */}
+          <div className="orbit-item absolute bottom-[28px] left-[-48px] glass-card flex items-center gap-3 py-2.5 px-4 rounded-xl border border-secondary/25 hover:scale-105 transition-all shadow-lg">
             <span className="material-symbols-outlined text-secondary text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>task_alt</span>
             <div className="flex flex-col">
-              <span className="text-sm font-extrabold text-on-surface">20+</span>
-              <span className="text-[10px] text-on-surface-variant font-medium">Projects Done</span>
+              <span className="text-sm font-extrabold text-on-surface leading-tight">20+</span>
+              <span className="text-[11px] text-on-surface-variant font-medium">Projects Done</span>
             </div>
-          </div>
-
-          {/* Card 3: Experience */}
-          <div className="orbit-item absolute bottom-[-40px] right-[10px] glass-card flex items-center gap-3 py-2 px-4 rounded-xl border border-tertiary/20 hover:scale-105 transition-all">
-         
           </div>
         </div>
       </div>

@@ -36,7 +36,7 @@ export function Certifications() {
 
   return (
     <section
-      className="mt-section-gap flex flex-col items-center w-full reveal-section"
+      className="mt-section-gap scroll-mt-28 flex flex-col items-center w-full reveal-section"
       id="certifications"
     >
       {/* Section Heading */}

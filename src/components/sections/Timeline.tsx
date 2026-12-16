@@ -37,7 +37,7 @@ export function Timeline() {
   const currentItems = activeTab === "experience" ? experiences : educations;
 
   return (
-    <section ref={timelineRef} className="mt-section-gap flex flex-col items-center w-full reveal-section" id="timeline">
+    <section ref={timelineRef} className="mt-section-gap scroll-mt-28 flex flex-col items-center w-full reveal-section" id="timeline">
       <div className="text-center mb-8">
         <h2 className="font-headline-lg text-headline-lg text-on-surface">Timeline</h2>
         <p className="font-label-md text-on-surface-variant mt-2">Qualifications & Journey</p>
@@ -68,26 +68,26 @@ export function Timeline() {
       </div>
 
       {/* Vertical Timeline Path */}
-      <div className="relative w-full max-w-4xl min-h-[500px] flex flex-col justify-between items-center gap-12">
+      <div className="relative w-full max-w-4xl py-4 flex flex-col items-center gap-10">
         {/* Static Background Guide Line */}
-        <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-primary/10 pointer-events-none z-0" />
-        
+        <div className="absolute top-0 bottom-0 left-4 md:left-1/2 md:-translate-x-1/2 w-0.5 bg-primary/10 pointer-events-none z-0" />
+
         {/* Animated growing svg/div line based on ScrollTrigger */}
-        <div className="timeline-grow-line absolute top-0 left-1/2 -translate-x-1/2 w-[3px] h-full bg-gradient-to-b from-primary via-tertiary to-secondary pointer-events-none z-0" />
+        <div className="timeline-grow-line absolute top-0 left-4 md:left-1/2 md:-translate-x-1/2 w-[3px] h-full bg-gradient-to-b from-primary via-tertiary to-secondary pointer-events-none z-0" />
 
         {currentItems.map((item, index) => (
           <div
             key={index}
-            className={`timeline-item flex w-full relative z-10 ${
-              item.side === "left" ? "justify-start md:flex-row" : "justify-end md:flex-row-reverse"
+            className={`timeline-item flex w-full pl-10 md:pl-0 relative z-10 ${
+              item.side === "left" ? "md:justify-start md:flex-row" : "md:justify-end md:flex-row-reverse"
             }`}
             data-side={item.side}
           >
             {/* Timeline dot element */}
-            <div className="timeline-dot absolute left-1/2 -translate-x-1/2 top-8 w-4 h-4 rounded-full border-[3px] border-background shadow-md z-20" />
+            <div className="timeline-dot absolute left-4 md:left-1/2 -translate-x-1/2 top-8 w-4 h-4 rounded-full border-[3px] border-background shadow-md z-20" />
 
             {/* Timeline card wrapper */}
-            <div className={`w-[90%] md:w-[45%] glass-card p-6 rounded-xl border border-primary/10 hover:border-primary/40 transition-colors shadow-sm`}>
+            <div className="w-full md:w-[45%] glass-card p-6 rounded-xl border border-primary/10 hover:border-primary/40 transition-colors shadow-sm">
               <span className="text-xs font-bold text-primary bg-primary/10 py-1 px-3 rounded-full border border-primary/20">
                 {item.period}
               </span>

@@ -11,6 +11,8 @@ export function Contact() {
     message: "",
   });
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const submitBtnRef = useMagneticEffect(0.2) as React.RefObject<HTMLButtonElement | null>;
 
@@ -24,8 +26,13 @@ export function Contact() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) return;
-    
+    if (isSubmitting || !formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError("");
+
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -40,21 +47,22 @@ export function Contact() {
           setFormData({ name: "", email: "", subject: "", message: "" });
         }, 5000);
       } else {
-        const errorData = await response.json();
-        alert(errorData.error || "Something went wrong. Please try again.");
+        const errorData = (await response.json().catch(() => ({}))) as { error?: string };
+        setSubmitError(errorData.error || "Something went wrong. Please try again.");
       }
-    } catch (err) {
-      console.error(err);
-      alert("Failed to send message. Please check your connection.");
+    } catch {
+      setSubmitError("Failed to send message. Please check your connection.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <section className="mt-section-gap mb-section-gap flex flex-col items-center w-full reveal-section" id="contact">
+    <section className="mt-section-gap mb-section-gap scroll-mt-28 flex flex-col items-center w-full reveal-section" id="contact">
       <div className="text-center mb-stack-lg">
         <h2 className="font-headline-xl text-headline-xl mb-stack-sm text-on-surface">Get In Touch</h2>
         <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-          Let's build something extraordinary together. Whether you have a project in mind or just want to connect.
+          Let&apos;s build something extraordinary together. Whether you have a project in mind or just want to connect.
         </p>
       </div>
 
@@ -147,13 +155,26 @@ export function Contact() {
               </label>
             </div>
 
+            {submitError ? (
+              <div
+                role="alert"
+                className="rounded-lg bg-red-500/10 border border-red-400/30 px-4 py-2.5 text-sm text-red-400 flex items-center gap-2"
+              >
+                <span className="material-symbols-outlined text-[18px]">error</span>
+                <span>{submitError}</span>
+              </div>
+            ) : null}
+
             <button
               ref={submitBtnRef}
-              className="w-full bg-primary text-on-primary font-headline-md text-headline-md py-4 rounded-lg mt-stack-sm shadow-[0_0_15px_rgba(155,202,255,0.4)] hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 cursor-pointer relative overflow-hidden group"
+              disabled={isSubmitting}
+              className="w-full bg-primary text-on-primary font-headline-md text-headline-md py-4 rounded-lg mt-stack-sm shadow-[0_0_15px_rgba(155,202,255,0.4)] hover:bg-primary/90 transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 relative overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               type="submit"
             >
-              Send Message
-              <span className="material-symbols-outlined">send</span>
+              {isSubmitting ? "Sending..." : "Send Message"}
+              <span className="material-symbols-outlined">
+                {isSubmitting ? "progress_activity" : "send"}
+              </span>
             </button>
           </form>
         </div>

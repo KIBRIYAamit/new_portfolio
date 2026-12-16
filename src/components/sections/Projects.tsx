@@ -13,7 +13,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
   return (
     <div
       ref={cardRef}
-      className="reveal-card group relative rounded-xl p-[1.5px] bg-primary/15 overflow-hidden hover:-translate-y-2.5 hover:shadow-[0_24px_55px_-12px_rgba(155,202,255,0.32),0_0_32px_-8px_rgba(168,85,247,0.22)] flex flex-col transition-all duration-400 ease-out"
+      className="reveal-card group relative h-full rounded-xl p-[1.5px] bg-primary/15 overflow-hidden hover:-translate-y-2 hover:shadow-[0_24px_55px_-12px_rgba(155,202,255,0.28),0_0_28px_-8px_rgba(168,85,247,0.18)] flex flex-col transition-all duration-300 ease-out"
     >
       {/* Animated Conic Border Beam revealed on hover */}
       <div
@@ -70,7 +70,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
 
         {/* Description details */}
         <div className="p-stack-md flex flex-col flex-grow relative z-10">
-          <div className="flex flex-wrap gap-2 mb-stack-sm">
+          <div className="flex flex-wrap gap-2 mb-stack-sm min-h-[2.25rem] content-start">
             {project.tags.map((tag) => (
               <span
                 key={tag}
@@ -81,8 +81,8 @@ function ProjectCard({ project }: { project: ProjectItem }) {
             ))}
           </div>
 
-          <Link href={`/projects/${project.slug}`}>
-            <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors duration-300 mb-2 line-clamp-2">
+          <Link href={`/projects/${project.slug}`} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+            <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors duration-300 mb-2 line-clamp-2 min-h-[3.5rem]">
               {project.title}
             </h3>
           </Link>
@@ -160,7 +160,7 @@ export function Projects({ items }: { items?: ProjectItem[] }) {
   };
 
   return (
-    <section className="mt-section-gap flex flex-col items-center w-full reveal-section" id="projects">
+    <section className="mt-section-gap scroll-mt-28 flex flex-col items-center w-full reveal-section" id="projects">
       <header className="text-center mb-stack-lg flex flex-col items-center">
         <h2 className="font-headline-lg-mobile md:font-headline-xl text-headline-lg-mobile md:text-headline-xl text-on-surface mb-stack-sm">
           Projects
