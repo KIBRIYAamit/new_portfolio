@@ -51,6 +51,10 @@ export function AdminDashboard({
   const [technologies, setTechnologies] = useState<CustomTechnology[]>(initialTechnologies);
   const [messages, setMessages] = useState<ContactMessageEntry[]>(initialMessages);
   const [deletingMessageId, setDeletingMessageId] = useState<string | null>(null);
+  const [draggedProjectIndex, setDraggedProjectIndex] = useState<number | null>(null);
+  const [dragOverProjectIndex, setDragOverProjectIndex] = useState<number | null>(null);
+  const [draggedTechIndex, setDraggedTechIndex] = useState<number | null>(null);
+  const [dragOverTechIndex, setDragOverTechIndex] = useState<number | null>(null);
 
   // Project Form State
   const [projectForm, setProjectForm] = useState({
@@ -161,6 +165,50 @@ export function AdminDashboard({
     }
   };
 
+  const persistProjectOrder = async (reordered: StoredProject[]) => {
+    setProjects(reordered);
+    const orderedIds = reordered.map((p) => p.id).filter((id): id is string => Boolean(id));
+    if (orderedIds.length === 0) return;
+
+    try {
+      const res = await fetch("/api/admin/projects", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderedIds }),
+      });
+      if (!res.ok) {
+        setProjectStatus({ type: "err", msg: "Failed to save new project order." });
+      }
+    } catch {
+      setProjectStatus({ type: "err", msg: "Network error while saving project order." });
+    }
+  };
+
+  const handleMoveProject = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= projects.length) return;
+
+    const reordered = [...projects];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIndex, 0, moved);
+    await persistProjectOrder(reordered);
+  };
+
+  const handleDropProject = async (dropIndex: number) => {
+    if (draggedProjectIndex === null || draggedProjectIndex === dropIndex) {
+      setDraggedProjectIndex(null);
+      setDragOverProjectIndex(null);
+      return;
+    }
+
+    const reordered = [...projects];
+    const [moved] = reordered.splice(draggedProjectIndex, 1);
+    reordered.splice(dropIndex, 0, moved);
+    setDraggedProjectIndex(null);
+    setDragOverProjectIndex(null);
+    await persistProjectOrder(reordered);
+  };
+
   const handleAddTech = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingTech(true);
@@ -228,6 +276,47 @@ export function AdminDashboard({
     } catch {
       // Ignore transient error
     }
+  };
+
+  const persistTechOrder = async (reordered: CustomTechnology[]) => {
+    setTechnologies(reordered);
+    try {
+      const res = await fetch("/api/admin/technologies", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderedIds: reordered.map((t) => t.id) }),
+      });
+      if (!res.ok) {
+        setTechStatus({ type: "err", msg: "Failed to save new technology order." });
+      }
+    } catch {
+      setTechStatus({ type: "err", msg: "Network error while saving technology order." });
+    }
+  };
+
+  const handleMoveTech = async (index: number, direction: "up" | "down") => {
+    const targetIndex = direction === "up" ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= technologies.length) return;
+
+    const reordered = [...technologies];
+    const [moved] = reordered.splice(index, 1);
+    reordered.splice(targetIndex, 0, moved);
+    await persistTechOrder(reordered);
+  };
+
+  const handleDropTech = async (dropIndex: number) => {
+    if (draggedTechIndex === null || draggedTechIndex === dropIndex) {
+      setDraggedTechIndex(null);
+      setDragOverTechIndex(null);
+      return;
+    }
+
+    const reordered = [...technologies];
+    const [moved] = reordered.splice(draggedTechIndex, 1);
+    reordered.splice(dropIndex, 0, moved);
+    setDraggedTechIndex(null);
+    setDragOverTechIndex(null);
+    await persistTechOrder(reordered);
   };
 
   const handleDeleteMessage = async (id: string) => {
@@ -531,43 +620,99 @@ export function AdminDashboard({
 
             {/* Added Custom Projects List */}
             <div className="lg:col-span-5 glass-card rounded-2xl p-6 border border-primary/15 space-y-4">
-              <h2 className="font-headline-md text-lg font-bold text-on-surface">
-                Added Custom Projects
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-headline-md text-lg font-bold text-on-surface">
+                  Added Custom Projects
+                </h2>
+                <span className="text-xs text-on-surface-variant">
+                  Drag or use arrows to reorder
+                </span>
+              </div>
               {projects.length === 0 ? (
                 <p className="text-sm text-on-surface-variant">
                   No custom projects added yet. Existing built-in projects remain visible on your portfolio.
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {projects.map((proj) => (
+                  {projects.map((proj, index) => (
                     <div
                       key={proj.id || proj.slug}
-                      className="p-4 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 flex items-start justify-between gap-3"
+                      draggable
+                      onDragStart={() => setDraggedProjectIndex(index)}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragOverProjectIndex !== index) {
+                          setDragOverProjectIndex(index);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        void handleDropProject(index);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedProjectIndex(null);
+                        setDragOverProjectIndex(null);
+                      }}
+                      className={`p-4 rounded-xl border flex items-start justify-between gap-3 transition-all cursor-grab active:cursor-grabbing ${
+                        dragOverProjectIndex === index && draggedProjectIndex !== index
+                          ? "bg-primary/10 border-primary shadow-md"
+                          : draggedProjectIndex === index
+                            ? "opacity-50 bg-surface-container-low/40 border-primary/40"
+                            : "bg-surface-container-low/60 border-outline-variant/25"
+                      }`}
                     >
-                      <div className="min-w-0">
-                        <h3 className="font-semibold text-sm text-on-surface truncate">
-                          {proj.title}
-                        </h3>
-                        <p className="text-xs text-on-surface-variant mt-0.5">
-                          {proj.category} • {proj.tags.join(", ")}
-                        </p>
-                        <Link
-                          href={`/projects/${proj.slug}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline mt-2"
-                        >
-                          View Detail Page
-                          <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                        </Link>
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="flex items-center gap-1 pt-0.5 shrink-0 text-on-surface-variant/70">
+                          <span className="material-symbols-outlined text-[16px]">drag_indicator</span>
+                          <span className="text-[11px] font-mono w-5">#{index + 1}</span>
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-semibold text-sm text-on-surface truncate">
+                            {proj.title}
+                          </h3>
+                          <p className="text-xs text-on-surface-variant mt-0.5">
+                            {proj.category} • {proj.tags.join(", ")}
+                          </p>
+                          <Link
+                            href={`/projects/${proj.slug}`}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline mt-2"
+                          >
+                            View Detail Page
+                            <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                          </Link>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteProject(proj.id)}
-                        className="p-2 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
-                        aria-label={`Delete ${proj.shortTitle}`}
-                      >
-                        <span className="material-symbols-outlined text-[18px]">delete</span>
-                      </button>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleMoveProject(index, "up")}
+                          disabled={index === 0}
+                          title="Move up"
+                          aria-label={`Move ${proj.shortTitle} up`}
+                          className="p-1 rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleMoveProject(index, "down")}
+                          disabled={index === projects.length - 1}
+                          title="Move down"
+                          aria-label={`Move ${proj.shortTitle} down`}
+                          className="p-1 rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProject(proj.id)}
+                          title="Delete project"
+                          className="p-1 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          aria-label={`Delete ${proj.shortTitle}`}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -734,21 +879,54 @@ export function AdminDashboard({
 
             {/* Added Custom Technologies List */}
             <div className="lg:col-span-6 glass-card rounded-2xl p-6 border border-primary/15 space-y-4">
-              <h2 className="font-headline-md text-lg font-bold text-on-surface">
-                Added Custom Technologies
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-headline-md text-lg font-bold text-on-surface">
+                  Added Custom Technologies
+                </h2>
+                <span className="text-xs text-on-surface-variant">
+                  Drag or use arrows to reorder
+                </span>
+              </div>
               {technologies.length === 0 ? (
                 <p className="text-sm text-on-surface-variant">
                   No custom technologies added yet. Built-in stack items remain visible on your portfolio.
                 </p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {technologies.map((tech) => (
+                  {technologies.map((tech, index) => (
                     <div
                       key={tech.id}
-                      className="p-3.5 rounded-xl bg-surface-container-low/60 border border-outline-variant/25 flex items-center justify-between gap-3"
+                      draggable
+                      onDragStart={() => setDraggedTechIndex(index)}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragOverTechIndex !== index) {
+                          setDragOverTechIndex(index);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        void handleDropTech(index);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedTechIndex(null);
+                        setDragOverTechIndex(null);
+                      }}
+                      className={`p-3.5 rounded-xl border flex items-center justify-between gap-2 transition-all cursor-grab active:cursor-grabbing ${
+                        dragOverTechIndex === index && draggedTechIndex !== index
+                          ? "bg-primary/10 border-primary shadow-md"
+                          : draggedTechIndex === index
+                            ? "opacity-50 bg-surface-container-low/40 border-primary/40"
+                            : "bg-surface-container-low/60 border-outline-variant/25"
+                      }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="material-symbols-outlined text-[15px] text-on-surface-variant/60 shrink-0">
+                          drag_indicator
+                        </span>
+                        <span className="text-[11px] font-mono text-on-surface-variant/70 w-5 shrink-0">
+                          #{index + 1}
+                        </span>
                         <TechLogo
                           name={tech.name}
                           color={tech.color}
@@ -763,14 +941,37 @@ export function AdminDashboard({
                           <p className="text-[11px] text-on-surface-variant">{tech.category}</p>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteTech(tech.id)}
-                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer shrink-0"
-                        aria-label={`Delete ${tech.name}`}
-                      >
-                        <span className="material-symbols-outlined text-[18px]">delete</span>
-                      </button>
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => void handleMoveTech(index, "up")}
+                          disabled={index === 0}
+                          title="Move up"
+                          aria-label={`Move ${tech.name} up`}
+                          className="p-1 rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">arrow_upward</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void handleMoveTech(index, "down")}
+                          disabled={index === technologies.length - 1}
+                          title="Move down"
+                          aria-label={`Move ${tech.name} down`}
+                          className="p-1 rounded-lg text-on-surface-variant hover:text-primary hover:bg-primary/10 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">arrow_downward</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTech(tech.id)}
+                          title="Delete technology"
+                          aria-label={`Delete ${tech.name}`}
+                          className="p-1 rounded-lg text-red-500 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -313,3 +313,52 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Failed to delete project." }, { status: 500 });
   }
 }
+
+export async function PATCH(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const db = await getOptionalPortfolioDb();
+  if (!db) {
+    return NextResponse.json(
+      { error: "Database unavailable. Set MONGODB_URI in .env." },
+      { status: 503 }
+    );
+  }
+
+  try {
+    const body = (await request.json()) as { orderedIds?: unknown };
+    const orderedIds = Array.isArray(body.orderedIds)
+      ? body.orderedIds.filter(
+          (id): id is string => typeof id === "string" && ObjectId.isValid(id)
+        )
+      : [];
+
+    if (orderedIds.length === 0) {
+      return NextResponse.json(
+        { error: "orderedIds array is required." },
+        { status: 400 }
+      );
+    }
+
+    const now = new Date();
+    const ops = orderedIds.map((id, index) => ({
+      updateOne: {
+        filter: { _id: new ObjectId(id) },
+        update: { $set: { order: index, updatedAt: now } },
+      },
+    }));
+
+    await db.collection("projects").bulkWrite(ops);
+    revalidatePath("/");
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Admin Projects PATCH Error:", error);
+    return NextResponse.json(
+      { error: "Failed to update project order." },
+      { status: 500 }
+    );
+  }
+}
